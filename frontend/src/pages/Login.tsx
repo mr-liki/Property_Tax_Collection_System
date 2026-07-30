@@ -295,12 +295,13 @@ export function LoginPage() {
         <section className="login-portal-visual" aria-label="Smart city platform overview">
           <img src={smartCityArtwork} alt="" aria-hidden="true" />
           <div className="login-portal-visual__copy">
-            <h2>Smarter Decisions.<br />Stronger Cities.</h2>
+            <h2>Accountable Revenue.<br />Thriving Cities.</h2>
             <p>
-              An integrated platform for urban survey,<br />
-              infrastructure monitoring, and work-progress<br />
-              management — enabling connected governance<br />
-              and better outcomes for every citizen.
+              A modern portal for property identification,<br />
+              real-time collection tracking, and citizen<br />
+              self-service — driving municipal transparency,<br />
+              boosting fiscal capacity, and enabling better<br />
+              public services across the city.
             </p>
           </div>
         </section>

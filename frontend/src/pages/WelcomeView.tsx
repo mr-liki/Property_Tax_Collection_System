@@ -24,89 +24,89 @@ type FeatureCard = {
 const HERO_FEATURES: FeatureCard[] = [
   {
     icon: "building",
-    title: "Urban Intelligence",
-    text: "One platform. A clearer view of the city.",
+    title: "Property Intelligence",
+    text: "One platform. A clearer view of every property.",
   },
   {
     icon: "pin",
-    title: "See Infrastructure Clearly",
-    text: "Accurate data. Real-time visibility.",
+    title: "Identify Every Property",
+    text: "Accurate records. Real-time visibility.",
   },
   {
-    icon: "building",
-    title: "Plan with Evidence",
-    text: "Better insights for better planning.",
+    icon: "chart",
+    title: "Assess with Confidence",
+    text: "Fair, data-driven tax assessments.",
   },
   {
     icon: "search",
-    title: "Track Progress. Act Faster",
-    text: "Monitor work. Improve efficiency.",
+    title: "Track Collections. Act Faster",
+    text: "Monitor dues. Improve recovery.",
   },
   {
     icon: "building",
-    title: "Build Better Urban Futures",
-    text: "Stronger governance. Better communities.",
+    title: "Build Fiscal Strength",
+    text: "Stronger revenue. Better public services.",
   },
 ];
 
 const CAPABILITIES: FeatureCard[] = [
   {
     icon: "pin",
-    title: "City Survey",
-    text: "Collect and manage accurate geospatial survey data.",
+    title: "Property Registry",
+    text: "Maintain accurate, geo-tagged records for every property.",
   },
   {
     icon: "database",
-    title: "Infrastructure Monitoring",
-    text: "Monitor assets and infrastructure in real time.",
+    title: "Tax Assessment",
+    text: "Calculate fair property tax from verified property data.",
   },
   {
     icon: "alert",
-    title: "Issue Detection",
-    text: "Detect issues early and prioritize what matters most.",
+    title: "Defaulter Detection",
+    text: "Identify defaulters early and prioritize recovery efforts.",
   },
   {
     icon: "clipboard",
-    title: "Work Progress",
-    text: "Track ongoing work and measure progress efficiently.",
+    title: "Collection Tracking",
+    text: "Track payments and monitor collection progress efficiently.",
   },
   {
     icon: "chart",
     title: "Analytics & Reports",
-    text: "Generate insights and reports for informed decisions.",
+    text: "Generate revenue insights and reports for informed decisions.",
   },
   {
     icon: "users",
-    title: "Citizen Engagement",
-    text: "Engage citizens and build transparency in governance.",
+    title: "Citizen Self-Service",
+    text: "Let citizens view dues, pay online, and track receipts.",
   },
 ];
 
 const WORK_STEPS: FeatureCard[] = [
   {
     icon: "clipboard",
-    title: "Collect Data",
-    text: "Field teams collect survey and asset data on the ground.",
+    title: "Survey Property",
+    text: "Field teams capture property and ownership details on the ground.",
   },
   {
     icon: "upload",
-    title: "Upload & Sync",
-    text: "Data is uploaded and synchronized securely to the platform.",
+    title: "Upload & Verify",
+    text: "Records are uploaded, verified, and synced securely to the platform.",
   },
   {
     icon: "chart",
-    title: "Analyze & Detect",
-    text: "AI and analytics help detect issues and generate insights.",
+    title: "Assess Tax",
+    text: "Tax is calculated automatically from verified property data.",
   },
   {
     icon: "clipboard",
-    title: "Track Work",
-    text: "Assign tasks, track progress, and ensure quality execution.",
+    title: "Track Collection",
+    text: "Monitor payments, dues, and recovery progress in real time.",
   },
   {
     icon: "users",
     title: "Better Outcomes",
-    text: "Make data-driven decisions for better, smarter cities.",
+    text: "Make data-driven decisions for stronger municipal revenue.",
   },
 ];
 
@@ -232,14 +232,14 @@ export default function WelcomeView() {
         <section className="public-welcome-hero" aria-labelledby="welcome-title">
           <div className="public-welcome-container public-welcome-hero__inner">
             <div className="public-welcome-hero__content">
-              <p className="public-welcome-eyebrow">Davanagere Smart Urban Survey</p>
+              <p className="public-welcome-eyebrow">Property Tax Collection System</p>
               <h1 id="welcome-title">
-                Smarter Decisions.
+                Accountable Revenue.
                 <br />
-                Stronger Cities.
+                Thriving Cities.
               </h1>
               <p className="public-welcome-hero__lead">
-                An integrated platform for urban survey, infrastructure monitoring, and work-progress management &mdash; enabling connected governance and better outcomes for every citizen.
+                A modern portal for property identification, real-time collection tracking, and citizen self-service &mdash; driving municipal transparency, boosting fiscal capacity, and enabling better public services across the city.
               </p>
 
               <div className="public-welcome-feature-list" aria-label="Platform highlights">
@@ -321,8 +321,8 @@ export default function WelcomeView() {
           <div className="public-welcome-footer__brand-mark">
             <UiIcon name="building" />
           </div>
-          <h2>Davanagere Smart Urban Survey</h2>
-          <p>Urban planning, infrastructure, and public services &mdash; connected in one intelligent platform.</p>
+          <h2>Property Tax Collection System</h2>
+          <p>Property identification, tax assessment, and collection &mdash; unified in one transparent platform.</p>
           <nav className="public-welcome-footer__nav" aria-label="Footer navigation">
             <a href="#main">About the Platform</a>
             <Link to="/public/login">Public Login</Link>
@@ -332,7 +332,7 @@ export default function WelcomeView() {
 
           <div className="public-welcome-footer__lower">
             <div>
-              <strong>Official platform for Davanagere City governance.</strong>
+              <strong>Official platform for Property Tax Collection.</strong>
               <span>Secure. Accurate. Accountable.</span>
             </div>
             <div>
@@ -342,7 +342,7 @@ export default function WelcomeView() {
           </div>
 
           <small className="public-welcome-footer__copyright">
-            &copy; 2026 Davanagere City Corporation, Government of Karnataka. All rights reserved.
+            &copy; 2026 Government of Karnataka. All rights reserved.
           </small>
         </div>
       </footer>
