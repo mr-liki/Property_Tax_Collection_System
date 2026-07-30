@@ -1,9 +1,7 @@
 import { Link } from "react-router-dom";
 import cmPhoto from "../../assets/cm.jpeg";
-import corporationLogo from "../../assets/davanagere-corporation-logo.png";
 import deputyCmPhoto from "../../assets/deputy-cm.jpg";
 import karnatakaLogo from "../../assets/government-karnataka-logo.png";
-import mlaPhoto from "../../assets/mla.jpg";
 
 type PublicPortalHeaderProps = {
   showLoginAction?: boolean;
@@ -21,7 +19,6 @@ function LoginGlyph() {
 const OFFICIALS = [
   { label: "CM", photo: cmPhoto, alt: "CM" },
   { label: "DCM", photo: deputyCmPhoto, alt: "Deputy CM" },
-  { label: "MLA", photo: mlaPhoto, alt: "MLA" },
 ] as const;
 
 export function PublicPortalHeader({ showLoginAction = false }: PublicPortalHeaderProps) {
@@ -36,20 +33,12 @@ export function PublicPortalHeader({ showLoginAction = false }: PublicPortalHead
             </span>
             <span>Government of<br />Karnataka</span>
           </div>
-          <div className="portal-agency portal-agency--corporation">
-            <span className="portal-agency__mark">
-              <img src={corporationLogo} alt="Davanagere City Corporation" />
-            </span>
-            <span>Davanagere<br />City Corporation</span>
-          </div>
         </div>
 
-        <Link to="/" className="public-portal-header__identity" aria-label="Davanagere Smart Urban Survey home">
-          <span className="public-portal-header__title">Davanagere Smart Urban Survey</span>
+        <Link to="/" className="public-portal-header__identity" aria-label="Property Tax Collection System home">
+          <span className="public-portal-header__title">Property Tax Collection System</span>
           <span className="public-portal-header__subtitle">
             Government of Karnataka
-            <i aria-hidden="true" />
-            Davanagere City Corporation
           </span>
         </Link>
 
