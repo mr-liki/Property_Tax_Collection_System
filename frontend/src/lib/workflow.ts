@@ -132,6 +132,7 @@ export function fetchOverview(
   const params = analyticsScopeParams(datasetIds, categories, filters);
   const actualSignal = signal;
   const query = params.toString();
+  console.log('[API] fetchOverview called with:', { datasetIds, categories, filters, query });
   return apiGet<AnalyticsOverview>(
     `/api/v1/analytics/overview${query ? `?${query}` : ""}`,
     actualSignal
@@ -1045,5 +1046,17 @@ export interface CategoryClassMapping {
   confidence: number;
 }
 
+export const fetchCanonicalClasses = (signal?: AbortSignal) =>
+  apiGet<string[]>("/api/v1/classification/classes", signal);
+
+export const fetchUnclassifiedCategories = (signal?: AbortSignal) =>
+  apiGet<CategoryClassMapping[]>("/api/v1/classification/unclassified", signal);
+
 export const fetchAllClassMappings = (signal?: AbortSignal) =>
   apiGet<CategoryClassMapping[]>("/api/v1/classification", signal);
+
+export const assignCanonicalClass = (rawCategory: string, canonicalClass: string) =>
+  apiPatch<CategoryClassMapping>(
+    `/api/v1/classification/${encodeURIComponent(rawCategory)}`,
+    { canonical_class: canonicalClass },
+  );

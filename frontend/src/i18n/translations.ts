@@ -20,7 +20,7 @@ export const STRINGS: Dict = {
   "nav.profile": { en: "Profile", kn: "ಪ್ರೊಫೈಲ್" },
 
   // ── Login ─────────────────────────────────────────────────
-  "login.title": { en: "Urban Intelligence", kn: "ನಗರ ಬುದ್ಧಿಮತ್ತೆ" },
+  "login.title": { en: "PTCS", kn: "PTCS" },
   "login.subtitle": { en: "Davanagere Smart Urban Survey & Architecture", kn: "ದಾವಣಗೆರೆ ಸ್ಮಾರ್ಟ್ ನಗರ ಸರ್ವೇ ಮತ್ತು ಆರ್ಕಿಟೆಕ್ಚರ್" },
   "login.email": { en: "Email", kn: "ಇಮೇಲ್" },
   "login.password": { en: "Password", kn: "ಪಾಸ್‌ವರ್ಡ್" },
