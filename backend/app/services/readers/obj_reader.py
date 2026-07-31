@@ -76,6 +76,7 @@ _TEXTURE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".gif"}
 class _GeoOrigin:
     """Real-world anchor declared by a ContextCapture/Bentley metadata file."""
 
+
     crs: str
     x: float
     y: float
@@ -88,6 +89,7 @@ class _GeoOrigin:
     @property
     def origin(self) -> tuple[float, float, float]:
         return (self.x, self.y, self.z)
+
 
 
 def _sample_vertices(
@@ -462,7 +464,6 @@ class ObjReader:
             )
 
         return synthetic_transform, "synthetic", "LOCAL"
-
     async def _persist(
         self, parsed: _ParsedObj, *, dataset_id: str, geo_origin: _GeoOrigin | None = None
     ) -> ReaderResult:

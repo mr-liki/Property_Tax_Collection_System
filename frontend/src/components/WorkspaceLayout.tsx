@@ -764,6 +764,7 @@ export function WorkspaceLayout() {
             title={lang === "en" ? "Switch to Kannada" : "ಇಂಗ್ಲಿಷ್‌ಗೆ ಬದಲಾಯಿಸಿ"}
             aria-label="Toggle language"
           >
+            <span className="lang-toggle__code">{lang === "en" ? "EN" : "KN"}</span>
             <span className="lang-toggle__label">{lang === "en" ? "ಕನ್ನಡ" : "English"}</span>
           </button>
 

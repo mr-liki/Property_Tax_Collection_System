@@ -91,7 +91,6 @@ class Settings(BaseSettings):
         default=10, validation_alias="PUBLIC_REGISTRATION_TOKEN_TTL_MINUTES"
     )
     public_complaint_max_image_mb: int = Field(default=12, validation_alias="PUBLIC_COMPLAINT_MAX_IMAGE_MB")
-
     # --- Database --------------------------------------------------------
     database_url: str = Field(validation_alias="DATABASE_URL")
 

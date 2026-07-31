@@ -245,6 +245,10 @@ body {
   border-color: var(--accent);
   color: var(--accent);
 }
+.lang-toggle__code {
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
 .lang-toggle__label {
   font-family: var(--font-kannada, "Noto Serif Kannada", serif);
 }
@@ -12192,6 +12196,7 @@ body.is-resizing-sidebar {
 
 .analytics-readiness-row {
   border: 1px solid var(--edge);
+  border-left: 4px solid var(--edge);
   border-radius: 12px;
   background: var(--surface-2);
   padding: 14px;
@@ -12303,6 +12308,10 @@ button.analytics-readiness-count--missing[aria-pressed="true"] {
 button.analytics-readiness-count--missing:disabled {
   cursor: default;
   opacity: 0.55;
+}
+
+.analytics-readiness-methodology {
+  margin-top: 14px;
 }
 
 .analytics-water-demand-card { margin-top: 14px; }

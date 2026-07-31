@@ -99,6 +99,7 @@ export function AnalyticsWaterDemandPanel({ datasetIds, ward }: Props) {
   const [report, setReport] = useState<WardWaterDemandReport | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [floatingPopulation, setFloatingPopulation] = useState<number>(0);
   const [manualPopulation, setManualPopulation] = useState<string>("");
   const [refreshNonce, setRefreshNonce] = useState(0);
 
@@ -141,6 +142,7 @@ export function AnalyticsWaterDemandPanel({ datasetIds, ward }: Props) {
     setLoading(true);
     setError(null);
     fetchWardWaterDemand(ward, datasetIds, controller.signal, {
+      floatingPopulation,
       populationOverride: Math.round(value),
     })
       .then(setReport)

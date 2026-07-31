@@ -9,6 +9,15 @@ import { ApiError } from "../lib/api";
 import { logActivity } from "../lib/activityLog";
 import { colorForCategory, UNCATEGORIZED_COLOR } from "../lib/categoryColors";
 import {
+  PROPERTY_TAX_CLASSES,
+  TAX_CLASS_PROP,
+  TAX_CLASS_SOURCE_PROP,
+  TAX_PRINCIPAL_PROP,
+  classifyPropertyTaxFeature,
+  propertyTaxStats,
+  type PropertyTaxClass,
+} from "../lib/propertyTax";
+import {
   type DetectionMode,
   DETECTION_MODE_TARGET_CLASSES,
   DETECTION_MODE_ANOMALY_TYPE,
@@ -54,6 +63,7 @@ import {
 import { ManholeRecommendCard } from "./ManholeRecommendCard";
 import { Map3DViewer } from "./Map3DViewer";
 import { GroupedFieldList } from "./GroupedFieldList";
+import { PropertyTaxPanel } from "./PropertyTaxPanel";
 import { aiManholeRecommend, type AiAnswer } from "../lib/ai";
 import { useLanguage } from "../context/LanguageContext";
 import {
@@ -190,6 +200,17 @@ interface Props {
   spatialAuditExecutedRef: MutableRefObject<boolean>;
   spatialAuditStatus: "idle" | "running" | "success" | "error";
   onSpatialAuditStatusChange: (status: "idle" | "running" | "success" | "error") => void;
+  /** Reports whether the GIS Property Tax mode is active so the parent can
+   * open the selected building's assessment record without duplicating the
+   * map classification state. */
+  onPropertyTaxActiveChange?: (active: boolean) => void;
+  /** Classification-panel visibility is owned by MapView so closing a
+   * building assessment can reliably restore the first Property Tax panel. */
+  propertyTaxPanelOpen: boolean;
+  onPropertyTaxPanelOpenChange: (open: boolean) => void;
+  /** Currently-open property assessment. Used only to draw a clear map
+   * selection outline; the source GIS feature remains unchanged. */
+  propertyTaxSelectedFeatureId?: string | null;
 }
 
 const DAVANGERE_CENTER: [number, number] = [75.9218, 14.4644];
@@ -3095,6 +3116,10 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
     commandCenterMobileOpen, onCommandCenterMobileOpenChange,
     spatialAuditRequested, setSpatialAuditRequested, spatialAuditExecutedRef,
     spatialAuditStatus, onSpatialAuditStatusChange,
+    onPropertyTaxActiveChange,
+    propertyTaxPanelOpen,
+    onPropertyTaxPanelOpenChange,
+    propertyTaxSelectedFeatureId,
   },
   ref
 ) {
@@ -3368,6 +3393,20 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
   const [streetPickMode, setStreetPickMode] = useState(false);
   const [streetViewTarget, setStreetViewTarget] = useState<{ latitude: number; longitude: number } | null>(null);
   const [loadedFeatures, setLoadedFeatures] = useState<UrbanFeature[]>([]);
+  // GIS property-tax classification is a presentation layer over the existing
+  // survey features. It never mutates source attributes or official tax data.
+  const [propertyTaxActive, setPropertyTaxActive] = useState(false);
+  const [propertyTaxClassFilter, setPropertyTaxClassFilter] = useState<PropertyTaxClass | null>(null);
+  const propertyTaxActiveRef = useRef(false);
+  const propertyTaxClassFilterRef = useRef<PropertyTaxClass | null>(null);
+  const propertyTaxClickConsumedRef = useRef(false);
+  useEffect(() => {
+    propertyTaxActiveRef.current = propertyTaxActive;
+    onPropertyTaxActiveChange?.(propertyTaxActive);
+  }, [onPropertyTaxActiveChange, propertyTaxActive]);
+  useEffect(() => {
+    propertyTaxClassFilterRef.current = propertyTaxClassFilter;
+  }, [propertyTaxClassFilter]);
   const cadastralPointMarkersRef = useRef<maplibregl.Marker[]>([]);
   const streetPickModeRef = useRef(false);
   const streetPickConsumedRef = useRef(false);
@@ -4018,6 +4057,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
       !mapReady
       || !map
       || basemap !== "cadastral"
+      || propertyTaxActive
       || detectionMode
       || roadInspectionActive
       || activeQuickAnalysisCardId === "drain-encroachment"
@@ -4999,6 +5039,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
       const isDuplicateTemple = coordinate !== null
         && isGenericTemplePoint(feature)
         && namedTempleLocations.some((namedCoordinate) => haversineDistance(coordinate, namedCoordinate) < 14);
+      const taxClassification = classifyPropertyTaxFeature(feature as unknown as UrbanFeature);
       return {
         ...feature,
         properties: {
@@ -5006,6 +5047,9 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
           [VIZ_SOURCE_LAYER_PROP]: sourceLayer,
           [VIZ_LAYER_ID_PROP]: visualizationLayerId(datasetId, sourceLayer),
           [CADASTRAL_DUPLICATE_POINT_PROP]: isDuplicateTemple,
+          [TAX_PRINCIPAL_PROP]: taxClassification.isPrincipalBuilding,
+          [TAX_CLASS_PROP]: taxClassification.taxClass,
+          [TAX_CLASS_SOURCE_PROP]: taxClassification.source,
         },
       } as GeoJSON.Feature;
     });
@@ -5356,11 +5400,111 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
     source.setData({ type: "FeatureCollection", features });
   }, [mapReady, selectedVisualizationFeatures, visualizationField]);
 
+  // Property Tax is a dedicated map-reading mode, not another visualization
+  // overlay. Reuse the existing polygon source/layers, hide competing survey
+  // geometry and filter the shared polygon layer down to principal buildings.
+  // This removes the duplicated outlines/fills that previously made the map
+  // look stacked and also ensures a class filter is a real filter, not a fade.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map) return;
+
+    const setVisibility = (layerId: string, visible: boolean) => {
+      if (map.getLayer(layerId)) map.setLayoutProperty(layerId, "visibility", visible ? "visible" : "none");
+    };
+
+    const taxBuildingFilter: maplibregl.FilterSpecification = [
+      "all",
+      POLY_BASE_FILTER,
+      ["==", ["get", TAX_PRINCIPAL_PROP], true],
+      ...(propertyTaxClassFilter
+        ? [["==", ["get", TAX_CLASS_PROP], propertyTaxClassFilter] as maplibregl.FilterSpecification]
+        : []),
+    ] as unknown as maplibregl.FilterSpecification;
+
+    if (propertyTaxActive) {
+      for (const layerId of [LAYER_POLY_FILL, LAYER_POLY_OUTLINE, LAYER_POLY_FILL_CADASTRAL, LAYER_POLY_OUTLINE_CADASTRAL]) {
+        if (map.getLayer(layerId)) map.setFilter(layerId, taxBuildingFilter);
+      }
+
+      // Show exactly one polygon rendering pair for the active basemap.
+      setVisibility(LAYER_POLY_FILL, basemap !== "cadastral");
+      setVisibility(LAYER_POLY_OUTLINE, basemap !== "cadastral");
+      setVisibility(LAYER_POLY_FILL_CADASTRAL, basemap === "cadastral");
+      setVisibility(LAYER_POLY_OUTLINE_CADASTRAL, basemap === "cadastral");
+
+      // Hide survey overlays that visually collide with tax buildings. The
+      // street/satellite/cadastral basemap remains available as context.
+      for (const layerId of [
+        LAYER_LINES,
+        LAYER_LINES_CADASTRAL,
+        LAYER_POINTS,
+        LAYER_POINTS_CADASTRAL,
+        LAYER_POINTS_CADASTRAL_HIT,
+        LAYER_PHOTOS,
+        REFERENCE_SURVEY_ROAD_LABELS,
+        VIZ_SELECTED_POINTS,
+        VIZ_SELECTED_LINES,
+        VIZ_SELECTED_POLY_FILL,
+        VIZ_SELECTED_POLY_OUTLINE,
+      ]) setVisibility(layerId, false);
+      return;
+    }
+
+    // Restore the normal map exactly from the existing visibility/category
+    // state when Tax mode is switched off.
+    const hiddenForBase = selectedVisualizationFeatures.length > 0
+      ? new Set(selectedVisualizationCompositeIds)
+      : new Set<string>();
+    const noHiddenVisualizationLayers = new Set<string>();
+    if (map.getLayer(LAYER_POLY_FILL)) map.setFilter(LAYER_POLY_FILL, withFeatureVisibility(POLY_BASE_FILTER, hiddenCategories, hiddenForBase));
+    if (map.getLayer(LAYER_POLY_OUTLINE)) map.setFilter(LAYER_POLY_OUTLINE, withFeatureVisibility(POLY_BASE_FILTER, hiddenCategories, hiddenForBase));
+    if (map.getLayer(LAYER_POLY_FILL_CADASTRAL)) map.setFilter(LAYER_POLY_FILL_CADASTRAL, withFeatureVisibility(POLY_BASE_FILTER, hiddenCategories, hiddenForBase));
+    if (map.getLayer(LAYER_POLY_OUTLINE_CADASTRAL)) map.setFilter(LAYER_POLY_OUTLINE_CADASTRAL, withFeatureVisibility(POLY_BASE_FILTER, hiddenCategories, hiddenForBase));
+    if (map.getLayer(LAYER_LINES)) map.setFilter(LAYER_LINES, withFeatureVisibility(LINE_BASE_FILTER, hiddenCategories, hiddenForBase));
+    if (map.getLayer(LAYER_LINES_CADASTRAL)) map.setFilter(LAYER_LINES_CADASTRAL, withFeatureVisibility(LINE_BASE_FILTER, hiddenCategories, hiddenForBase));
+    if (map.getLayer(LAYER_POINTS)) map.setFilter(LAYER_POINTS, withFeatureVisibility(POINT_BASE_FILTER, hiddenCategories, hiddenForBase));
+    if (map.getLayer(LAYER_POINTS_CADASTRAL_HIT)) map.setFilter(LAYER_POINTS_CADASTRAL_HIT, withFeatureVisibility(CADASTRAL_POINT_HIT_FILTER, hiddenCategories, hiddenForBase));
+    if (map.getLayer(LAYER_POINTS_CADASTRAL)) map.setFilter(LAYER_POINTS_CADASTRAL, withFeatureVisibility(CADASTRAL_POINT_HIT_FILTER, hiddenCategories, hiddenForBase));
+    if (map.getLayer(LAYER_PHOTOS)) map.setFilter(LAYER_PHOTOS, withFeatureVisibility(PHOTO_BASE_FILTER, hiddenCategories, hiddenForBase));
+    if (map.getLayer(VIZ_SELECTED_POLY_FILL)) map.setFilter(VIZ_SELECTED_POLY_FILL, withFeatureVisibility(POLY_BASE_FILTER, hiddenCategories, noHiddenVisualizationLayers));
+    if (map.getLayer(VIZ_SELECTED_POLY_OUTLINE)) map.setFilter(VIZ_SELECTED_POLY_OUTLINE, withFeatureVisibility(POLY_BASE_FILTER, hiddenCategories, noHiddenVisualizationLayers));
+    if (map.getLayer(VIZ_SELECTED_LINES)) map.setFilter(VIZ_SELECTED_LINES, withFeatureVisibility(LINE_BASE_FILTER, hiddenCategories, noHiddenVisualizationLayers));
+    if (map.getLayer(VIZ_SELECTED_POINTS)) map.setFilter(VIZ_SELECTED_POINTS, withFeatureVisibility(POINT_BASE_FILTER, hiddenCategories, noHiddenVisualizationLayers));
+
+    applyBasemapVisibility(map, basemap);
+    setVisibility(LAYER_PHOTOS, true);
+    for (const layerId of [VIZ_SELECTED_POINTS, VIZ_SELECTED_LINES, VIZ_SELECTED_POLY_FILL, VIZ_SELECTED_POLY_OUTLINE]) {
+      setVisibility(layerId, true);
+    }
+  }, [
+    applyBasemapVisibility,
+    basemap,
+    hiddenCategories,
+    mapReady,
+    propertyTaxActive,
+    propertyTaxClassFilter,
+    selectedVisualizationCompositeIds,
+    selectedVisualizationFeatures.length,
+  ]);
+
   useEffect(() => {
     const map = mapRef.current;
     if (!mapReady || !map) return;
 
     const baseColor = buildCategoryColorExpression(colorByCategoryRef.current);
+    const taxPairs: string[] = [];
+    for (const item of PROPERTY_TAX_CLASSES) taxPairs.push(item.key, item.color);
+    const taxClassColor = [
+      "match",
+      ["coalesce", ["get", TAX_CLASS_PROP], "Unclassified"],
+      ...taxPairs,
+      "#94a3b8",
+    ] as unknown as maplibregl.ExpressionSpecification;
+    const polygonBaseColor = propertyTaxActive ? taxClassColor : baseColor;
+    const polygonBaseOpacity: number | maplibregl.ExpressionSpecification = propertyTaxActive
+      ? 0.76
+      : DEFAULT_FILL_OPACITY;
     let selectedColor: maplibregl.ExpressionSpecification | string = baseColor;
 
     if (visualizationMode === "category" && visualizationField) {
@@ -5460,6 +5604,32 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
     visualizationLineWidth, visualizationMode, visualizationOpacity,
     visualizationPointSize, visualizationPreview,
   ]);
+
+  // A selected taxable building gets a dedicated two-line focus treatment.
+  // The layers already exist for other map workflows, so no duplicate source
+  // or geometry is introduced.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map) return;
+    const featureId = propertyTaxActive ? propertyTaxSelectedFeatureId : null;
+    const focusFilter: maplibregl.FilterSpecification = featureId
+      ? ["==", ["get", "id"], String(featureId)]
+      : ["==", ["get", "id"], "__none__"];
+
+    if (map.getLayer(LAYER_SURFACE_GLOW)) {
+      map.setFilter(LAYER_SURFACE_GLOW, focusFilter);
+      map.setPaintProperty(LAYER_SURFACE_GLOW, "line-color", "#07111f");
+      map.setPaintProperty(LAYER_SURFACE_GLOW, "line-width", featureId ? 9 : 0);
+      map.setPaintProperty(LAYER_SURFACE_GLOW, "line-blur", 4);
+      map.setPaintProperty(LAYER_SURFACE_GLOW, "line-opacity", featureId ? 0.68 : 0);
+    }
+    if (map.getLayer(LAYER_SURFACE_BORDER)) {
+      map.setFilter(LAYER_SURFACE_BORDER, focusFilter);
+      map.setPaintProperty(LAYER_SURFACE_BORDER, "line-color", "#ffffff");
+      map.setPaintProperty(LAYER_SURFACE_BORDER, "line-width", featureId ? 2.8 : 0);
+      map.setPaintProperty(LAYER_SURFACE_BORDER, "line-opacity", featureId ? 1 : 0);
+    }
+  }, [mapReady, propertyTaxActive, propertyTaxSelectedFeatureId]);
 
   const toggleCategoryVisibility = useCallback((category: string) => {
     setHiddenCategories((prev) => {
@@ -8524,6 +8694,27 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
         LAYER_POLY_FILL, LAYER_POLY_FILL_CADASTRAL,
         LAYER_PHOTOS,
       ];
+      const TAX_BUILDING_CLICKABLE = [LAYER_POLY_FILL, LAYER_POLY_FILL_CADASTRAL];
+      const queryPropertyTaxBuilding = (
+        point: { x: number; y: number },
+        padding = 2,
+      ): UrbanFeature | null => {
+        const layers = TAX_BUILDING_CLICKABLE.filter((layerId) => Boolean(map.getLayer(layerId)));
+        if (layers.length === 0) return null;
+        const box: [[number, number], [number, number]] = [
+          [point.x - padding, point.y - padding],
+          [point.x + padding, point.y + padding],
+        ];
+        const selectedClass = propertyTaxClassFilterRef.current;
+        const hit = map.queryRenderedFeatures(box, { layers }).find((feature) => {
+          const properties = feature.properties ?? {};
+          const principal = properties[TAX_PRINCIPAL_PROP];
+          const isPrincipal = principal === true || principal === 1 || principal === "true" || principal === "1";
+          if (!isPrincipal) return false;
+          return !selectedClass || properties[TAX_CLASS_PROP] === selectedClass;
+        });
+        return hit ? decodeFeature(hit) : null;
+      };
       void runFetch();
 
       // AI highlight overlay — separate GeoJSON source so it never
@@ -9015,6 +9206,23 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
         // same click. Once Escape deactivates the tool (panel still open),
         // this must stop applying so ordinary feature clicks work again.
         if (placemarkModeRef.current || streetPickModeRef.current || streetPickConsumedRef.current || aiAnomalyClickConsumedRef.current || isMeasureInputActive()) return;
+
+        if (propertyTaxActiveRef.current) {
+          if (propertyTaxClickConsumedRef.current) return;
+          propertyTaxClickConsumedRef.current = true;
+          window.requestAnimationFrame(() => { propertyTaxClickConsumedRef.current = false; });
+          setHover(null);
+          const taxBuilding = queryPropertyTaxBuilding(e.point, 2);
+          if (taxBuilding) {
+            // The assessment replaces the classification panel instead of
+            // colliding with it on the right side of the map.
+            onPropertyTaxPanelOpenChange(false);
+            onFeatureSelect(taxBuilding);
+          } else {
+            onFeatureSelect(null);
+          }
+          return;
+        }
         const hitPadding = roadInspectionActiveRef.current
           ? ROAD_INSPECTION_CLICK_HIT_PADDING_PX
           : CLICK_HIT_PADDING_PX;
@@ -9149,6 +9357,13 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
         // flag) so hover works normally again as soon as Escape deactivates
         // the tool, even while the Measure panel itself stays open.
         if (placemarkModeRef.current || streetPickModeRef.current || isMeasureInputActive() || quickAnalysisActiveRef.current) { setHover(null); return; }
+        if (propertyTaxActiveRef.current) {
+          // Generic GIS metadata (especially a full-ward polygon underneath
+          // the cursor) must never cover the tax map or steal selection.
+          setHover(null);
+          map.getCanvas().style.cursor = queryPropertyTaxBuilding(e.point, 1) ? "pointer" : "";
+          return;
+        }
         const hit = map.queryRenderedFeatures(e.point, { layers: ALL_CLICKABLE });
         if (!hit.length) { setHover(null); return; }
         const aiHit = hit.find((f) => AI_CLICKABLE.includes(f.layer?.id as string));
@@ -9200,6 +9415,11 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
       // because the mouse crossed a feature underneath the measurement layer.
       const handleFeatureMouseEnter = (e: MapMouseEvent) => {
         if (placemarkModeRef.current || streetPickModeRef.current) { map.getCanvas().style.cursor = "crosshair"; return; }
+        if (propertyTaxActiveRef.current) {
+          setHover(null);
+          map.getCanvas().style.cursor = queryPropertyTaxBuilding(e.point, 1) ? "pointer" : "";
+          return;
+        }
         if (quickAnalysisActiveRef.current) {
           const hit = map.queryRenderedFeatures(e.point, { layers: ALL_CLICKABLE });
           const baseHit = hit.find((feature) => BASE_CLICKABLE.includes(feature.layer?.id as string));
@@ -9220,6 +9440,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
       };
       const handleFeatureMouseLeave = () => {
         if (placemarkModeRef.current || streetPickModeRef.current) { map.getCanvas().style.cursor = "crosshair"; setHover(null); return; }
+        if (propertyTaxActiveRef.current) { map.getCanvas().style.cursor = ""; setHover(null); return; }
         if (quickAnalysisActiveRef.current) { map.getCanvas().style.cursor = ""; setHover(null); return; }
         if (isMeasureInputActive()) return;
         map.getCanvas().style.cursor = "";
@@ -9234,6 +9455,19 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
       });
 
       map.on("click", (event) => {
+        if (propertyTaxActiveRef.current) {
+          if (!propertyTaxClickConsumedRef.current) {
+            const taxBuilding = queryPropertyTaxBuilding(event.point, 2);
+            setHover(null);
+            if (taxBuilding) {
+              onPropertyTaxPanelOpenChange(false);
+              onFeatureSelect(taxBuilding);
+            } else {
+              onFeatureSelect(null);
+            }
+          }
+          return;
+        }
         if (
           quickAnalysisActiveRef.current
           && !quickAnalysisFeatureClickConsumedRef.current
@@ -10039,6 +10273,41 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
     return () => window.cancelAnimationFrame(frame);
   }, [sidebarCollapsed]);
 
+  const propertyTaxSummary = useMemo(() => propertyTaxStats(loadedFeatures), [loadedFeatures]);
+
+  const togglePropertyTaxActive = useCallback(() => {
+    setPropertyTaxActive((current) => {
+      const next = !current;
+      propertyTaxActiveRef.current = next;
+      setHover(null);
+      onFeatureSelect(null);
+      if (next) {
+        // Tax classification is a clean map-reading mode. Avoid stacking it
+        // over AI/inspection overlays that intentionally recolour buildings.
+        setDetectionMode(null);
+        detectionModeRef.current = null;
+        onDetectionModeChange?.(null);
+        setAiOverlayEnabled(false);
+        aiOverlayEnabledRef.current = false;
+        onAiOverlayEnabledChange?.(false);
+        setRoadInspectionActive(false);
+        roadInspectionActiveRef.current = false;
+        onRoadInspectionActiveChange?.(false);
+      } else {
+        setPropertyTaxClassFilter(null);
+        propertyTaxClassFilterRef.current = null;
+      }
+      return next;
+    });
+  }, [onAiOverlayEnabledChange, onDetectionModeChange, onFeatureSelect, onRoadInspectionActiveChange]);
+
+  const changePropertyTaxClassFilter = useCallback((value: PropertyTaxClass | null) => {
+    propertyTaxClassFilterRef.current = value;
+    setPropertyTaxClassFilter(value);
+    setHover(null);
+    onFeatureSelect(null);
+  }, [onFeatureSelect]);
+
   return (
     <>
       <aside className="sidebar-rail" aria-label="Sidebar controls">
@@ -10185,6 +10454,16 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
           roadInspectionActive={roadInspectionActive}
           onToggleRoadInspection={toggleRoadInspection}
           onAiIconClick={requestSpatialAuditOnce}
+          propertyTaxPanelOpen={propertyTaxPanelOpen}
+          propertyTaxActive={propertyTaxActive}
+          onTogglePropertyTaxPanel={() => {
+            const next = !propertyTaxPanelOpen;
+            if (next) {
+              setHover(null);
+              onFeatureSelect(null);
+            }
+            onPropertyTaxPanelOpenChange(next);
+          }}
           streetPickMode={streetPickMode}
           onToggleStreetView={toggleStreetPickMode}
           placemarkMode={placemarkMode}
@@ -10207,6 +10486,19 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
           }}
           datasets={datasets.filter((d) => activeDatasetIds.includes(d.id))}
         />}
+        {layersWorkspaceActive && propertyTaxPanelOpen && (
+          <PropertyTaxPanel
+            active={propertyTaxActive}
+            total={propertyTaxSummary.total}
+            classified={propertyTaxSummary.classified}
+            unclassified={propertyTaxSummary.unclassified}
+            counts={propertyTaxSummary.counts}
+            selectedClass={propertyTaxClassFilter}
+            onToggleActive={togglePropertyTaxActive}
+            onSelectClass={changePropertyTaxClassFilter}
+            onClose={() => onPropertyTaxPanelOpenChange(false)}
+          />
+        )}
         {layersWorkspaceActive && <HoverTooltip hover={hover} />}
         {layersWorkspaceActive && selectedAnomaly && (
           <AnomalyAlertCard
@@ -11877,6 +12169,9 @@ function MapControls({
   roadInspectionActive,
   onToggleRoadInspection,
   onAiIconClick,
+  propertyTaxPanelOpen,
+  propertyTaxActive,
+  onTogglePropertyTaxPanel,
   streetPickMode,
   onToggleStreetView,
   placemarkMode,
@@ -11908,6 +12203,9 @@ function MapControls({
    * caller owns the one-time-per-session gating; this is just a
    * notification. */
   onAiIconClick?: () => void;
+  propertyTaxPanelOpen: boolean;
+  propertyTaxActive: boolean;
+  onTogglePropertyTaxPanel: () => void;
   streetPickMode: boolean;
   onToggleStreetView: () => void;
   placemarkMode: boolean;
@@ -12132,6 +12430,27 @@ function MapControls({
             </div>
           )}
         </div>
+
+        <span className="map-topbar__divider" aria-hidden="true" />
+
+        {/* ── Property tax classification ────────────────────────────── */}
+        <button
+          type="button"
+          className={`map-topbar__btn${propertyTaxPanelOpen ? " map-topbar__btn--active" : ""}${propertyTaxActive ? " map-topbar__btn--has-active" : ""}`}
+          onClick={onTogglePropertyTaxPanel}
+          aria-label="Property tax classification"
+          aria-expanded={propertyTaxPanelOpen}
+          title="Property tax classification"
+          data-testid="property-tax-toggle"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" width="17" height="17" aria-hidden="true">
+            <path d="M4 21V9l8-5 8 5v12" />
+            <path d="M8 21v-7h8v7M3 21h18" />
+            <path d="M9 10h.01M12 10h.01M15 10h.01" strokeWidth="2.4" strokeLinecap="round" />
+          </svg>
+          <span className="map-topbar__label">Property Tax</span>
+          {propertyTaxActive && <span className="map-topbar__dot" aria-hidden="true" />}
+        </button>
 
         <span className="map-topbar__divider" aria-hidden="true" />
 

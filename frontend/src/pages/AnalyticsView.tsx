@@ -26,6 +26,8 @@ import { colorForCategory } from "../lib/categoryColors";
 import { AnalyticsScopeBar } from "../components/analytics/AnalyticsScopeBar";
 import { AnalyticsCategoryMap } from "../components/analytics/AnalyticsCategoryMap";
 import { AnalyticsFeatureTable } from "../components/analytics/AnalyticsFeatureTable";
+import { AnalyticsAiSummary } from "../components/analytics/AnalyticsAiSummary";
+import { AnalyticsQualityPanel } from "../components/analytics/AnalyticsQualityPanel";
 import { AnalyticsExportPanel } from "../components/analytics/AnalyticsExportPanel";
 import { AnalyticsManholeReadiness } from "../components/analytics/AnalyticsManholeReadiness";
 import { AnalyticsSeverityVisualization } from "../components/analytics/AnalyticsSeverityVisualization";
@@ -355,6 +357,11 @@ export function AnalyticsView() {
     });
   }, [categoryOptions]);
 
+  const appliedDatasetNames = useMemo(() => {
+    const byId = new Map(datasets.map((dataset) => [dataset.id, dataset.name]));
+    return appliedDatasetIds.map((id) => byId.get(id) ?? id);
+  }, [appliedDatasetIds, datasets]);
+
   const totalSeverity = overview
     ? overview.severity_breakdown.reduce((sum, bucket) => sum + bucket.count, 0)
     : 0;
@@ -644,6 +651,20 @@ export function AnalyticsView() {
           filters={crossFilters}
         />
       </section>
+
+      <AnalyticsQualityPanel
+        datasetIds={appliedDatasetIds}
+        categories={effectiveCategories}
+        filters={crossFilters}
+        onCategoryFilter={toggleCategoryFilter}
+      />
+
+      <AnalyticsExportPanel
+        datasetIds={appliedDatasetIds}
+        categories={effectiveCategories}
+        filters={crossFilters}
+        disabledReason={scopeDirty ? t("analytics.exportDisabled") : null}
+      />
 
       {overview && overview.category_breakdown.length > 0 && (
         <section className="chart-card" data-testid="category-table-card">
