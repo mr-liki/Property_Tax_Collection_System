@@ -17,7 +17,7 @@ export function WelcomeGetStarted() {
           Start Exploring Your City
         </h2>
         <p className="welcome-getstarted__body">
-          Access the Urban Intelligence platform to view data, monitor work, and manage urban
+          Access the PTCS platform to view data, monitor work, and manage urban
           systems.
         </p>
         <div className="welcome-getstarted__actions">

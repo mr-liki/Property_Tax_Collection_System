@@ -716,7 +716,7 @@ export function WorkspaceLayout() {
               />
             </svg>
           </span>
-          <div className="workspace__title">Urban Intelligence</div>
+          <div className="workspace__title">PTCS</div>
         </NavLink>
 
         <TabsNav pathname={location.pathname} user={user} />
@@ -764,7 +764,6 @@ export function WorkspaceLayout() {
             title={lang === "en" ? "Switch to Kannada" : "ಇಂಗ್ಲಿಷ್‌ಗೆ ಬದಲಾಯಿಸಿ"}
             aria-label="Toggle language"
           >
-            <span className="lang-toggle__code">{lang === "en" ? "EN" : "KN"}</span>
             <span className="lang-toggle__label">{lang === "en" ? "ಕನ್ನಡ" : "English"}</span>
           </button>
 
