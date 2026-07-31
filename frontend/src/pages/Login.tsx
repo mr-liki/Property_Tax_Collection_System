@@ -76,7 +76,6 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
-  const [webgl] = useState(isWebGLAvailable);
 
   useEffect(() => {
     setMounted(true);

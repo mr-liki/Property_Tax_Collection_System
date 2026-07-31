@@ -1,0 +1,897 @@
+/* =========================================================================
+   Property Tax Collection System — Officer Portal Welcome Page
+   Color System: Deep Navy (#0F172A) 60%, Civic Emerald (#059669) 10%, 
+   Neutral backgrounds 30%
+   ========================================================================= */
+
+:root {
+  --officer-navy: #0F172A;
+  --officer-navy-light: rgba(15, 23, 42, 0.06);
+  --officer-emerald: #059669;
+  --officer-emerald-hover: #047857;
+  --officer-emerald-pale: #ECFDF5;
+  --officer-slate-50: #F1F5F9;
+  --officer-slate-300: #CBD5E1;
+  --officer-slate-400: #94A3B8;
+  --officer-slate-600: #475569;
+  --officer-slate-700: #334155;
+  --officer-slate-900: #0F172A;
+  --officer-border: #E2E8F0;
+  --officer-white: #FFFFFF;
+  --officer-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  --officer-shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.1);
+}
+
+/* Base styling */
+.officer-welcome-page {
+  min-height: 100vh;
+  background: var(--officer-white);
+  color: var(--officer-slate-700);
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body.officer-welcome-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Skip link for accessibility */
+.officer-welcome-skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 9999;
+  transform: translateY(-200%);
+  background: var(--officer-emerald);
+  color: var(--officer-white);
+  padding: 10px 16px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: transform 0.2s ease;
+}
+
+.officer-welcome-skip:focus {
+  transform: translateY(0);
+  outline: 3px solid var(--officer-navy);
+  outline-offset: 2px;
+}
+
+/* ========================================================================
+   HEADER
+   ======================================================================== */
+
+.officer-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--officer-navy);
+  color: var(--officer-white);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.officer-header__inner {
+  max-width: 1540px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 32px;
+  gap: 32px;
+}
+
+.officer-header__left {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.officer-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.officer-header__emblem {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.officer-header__brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.officer-header__title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--officer-white);
+}
+
+.officer-header__subtitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.officer-header__badge {
+  font-size: 10px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.65);
+  letter-spacing: 0.02em;
+}
+
+.officer-header__nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.officer-nav-link {
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.officer-nav-link:hover {
+  color: var(--officer-white);
+  background: var(--officer-navy-light);
+}
+
+.officer-nav-link--active {
+  color: var(--officer-white);
+}
+
+.officer-nav-link--active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 16px;
+  right: 16px;
+  height: 3px;
+  background: var(--officer-emerald);
+  border-radius: 2px 2px 0 0;
+}
+
+.officer-header__right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.officer-login-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: var(--officer-emerald);
+  color: var(--officer-white);
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  border: none;
+  cursor: pointer;
+}
+
+.officer-login-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.officer-login-btn:hover {
+  background: var(--officer-emerald-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+}
+
+.officer-login-btn:focus-visible {
+  outline: 3px solid rgba(5, 150, 105, 0.4);
+  outline-offset: 2px;
+}
+
+.officer-mobile-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  color: var(--officer-white);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.officer-mobile-menu-btn svg {
+  width: 24px;
+  height: 24px;
+}
+
+.officer-mobile-menu-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.officer-mobile-menu {
+  display: none;
+  flex-direction: column;
+  padding: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.officer-mobile-link {
+  padding: 12px 16px;
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.officer-mobile-link:hover,
+.officer-mobile-link--active {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--officer-white);
+}
+
+.officer-mobile-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 12px;
+  background: var(--officer-emerald);
+  color: var(--officer-white);
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.officer-mobile-login svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ========================================================================
+   HERO SECTION
+   ======================================================================== */
+
+.officer-hero {
+  padding: 80px 32px;
+  background: linear-gradient(135deg, var(--officer-slate-50) 0%, var(--officer-white) 100%);
+}
+
+.officer-hero__container {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 46% 54%;
+  gap: 64px;
+  align-items: center;
+}
+
+.officer-hero__content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.officer-hero__trust-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--officer-emerald-pale);
+  border: 1px solid var(--officer-emerald);
+  border-radius: 999px;
+  color: var(--officer-emerald);
+  font-size: 13px;
+  font-weight: 600;
+  width: fit-content;
+}
+
+.officer-hero__trust-label svg {
+  width: 16px;
+  height: 16px;
+}
+
+.officer-hero__heading {
+  font-size: clamp(38px, 5vw, 56px);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--officer-navy);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.officer-hero__text {
+  font-size: 18px;
+  line-height: 1.7;
+  color: var(--officer-slate-600);
+  margin: 0;
+  max-width: 540px;
+}
+
+.officer-hero__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.officer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.officer-btn svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.officer-btn--primary {
+  background: var(--officer-emerald);
+  color: var(--officer-white);
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+}
+
+.officer-btn--primary:hover {
+  background: var(--officer-emerald-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(5, 150, 105, 0.3);
+}
+
+.officer-btn--secondary {
+  background: var(--officer-white);
+  color: var(--officer-navy);
+  border: 2px solid var(--officer-border);
+}
+
+.officer-btn--secondary:hover {
+  border-color: var(--officer-emerald);
+  background: var(--officer-emerald-pale);
+  color: var(--officer-emerald);
+}
+
+.officer-btn:focus-visible {
+  outline: 3px solid rgba(5, 150, 105, 0.4);
+  outline-offset: 2px;
+}
+
+.officer-hero__visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.officer-hero__illustration {
+  width: 100%;
+  height: auto;
+  max-width: 600px;
+  border-radius: 16px;
+  box-shadow: var(--officer-shadow-lg);
+}
+
+/* ========================================================================
+   SERVICES SECTION (Modules + Benefits)
+   ======================================================================== */
+
+.officer-services {
+  padding: 80px 32px;
+  background: var(--officer-white);
+}
+
+.officer-services__container {
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.officer-services__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+
+.officer-panel {
+  background: var(--officer-white);
+  border: 1px solid var(--officer-border);
+  border-radius: 20px;
+  box-shadow: var(--officer-shadow);
+  overflow: hidden;
+}
+
+.officer-panel__header {
+  position: relative;
+  padding: 24px 28px;
+  border-bottom: 1px solid var(--officer-border);
+}
+
+.officer-panel__accent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--officer-emerald);
+}
+
+.officer-panel__title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--officer-navy);
+  margin: 0;
+  padding-left: 16px;
+}
+
+.officer-panel__body {
+  padding: 16px;
+}
+
+/* Officer Modules */
+.officer-module-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.officer-module-row:hover {
+  background: var(--officer-emerald-pale);
+  border-color: var(--officer-emerald);
+  transform: translateX(4px);
+}
+
+.officer-module-row:focus-visible {
+  outline: 3px solid rgba(5, 150, 105, 0.4);
+  outline-offset: 2px;
+}
+
+.officer-module-row__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  background: var(--officer-emerald-pale);
+  border-radius: 12px;
+  color: var(--officer-emerald);
+  flex-shrink: 0;
+}
+
+.officer-module-row__icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.officer-module-row__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.officer-module-row__title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--officer-navy);
+  margin: 0 0 6px 0;
+}
+
+.officer-module-row__description {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--officer-slate-600);
+  margin: 0;
+}
+
+.officer-module-row__arrow {
+  color: var(--officer-slate-400);
+  transition: all 0.2s ease;
+}
+
+.officer-module-row__arrow svg {
+  width: 20px;
+  height: 20px;
+}
+
+.officer-module-row:hover .officer-module-row__arrow {
+  color: var(--officer-emerald);
+  transform: translateX(4px);
+}
+
+/* Portal Benefits */
+.officer-benefits-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--officer-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.officer-benefit {
+  padding: 24px;
+  background: var(--officer-white);
+}
+
+.officer-benefit__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background: var(--officer-emerald-pale);
+  border-radius: 10px;
+  color: var(--officer-emerald);
+  margin-bottom: 16px;
+}
+
+.officer-benefit__icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.officer-benefit__title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--officer-navy);
+  margin: 0 0 8px 0;
+}
+
+.officer-benefit__description {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--officer-slate-600);
+  margin: 0;
+}
+
+/* ========================================================================
+   ANNOUNCEMENTS SECTION
+   ======================================================================== */
+
+.officer-announcements {
+  padding: 0 32px 80px 32px;
+  background: var(--officer-white);
+}
+
+.officer-announcements__container {
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.officer-announcements-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--officer-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.officer-announcement {
+  position: relative;
+  padding: 28px;
+  background: var(--officer-white);
+  text-align: center;
+}
+
+.officer-announcement__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  background: var(--officer-emerald-pale);
+  border-radius: 12px;
+  color: var(--officer-emerald);
+  margin: 0 auto 16px;
+}
+
+.officer-announcement__icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.officer-announcement__title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--officer-navy);
+  margin: 0 0 8px 0;
+}
+
+.officer-announcement__description {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--officer-slate-600);
+  margin: 0;
+}
+
+/* ========================================================================
+   FOOTER
+   ======================================================================== */
+
+.officer-footer {
+  background: var(--officer-navy);
+  color: rgba(255, 255, 255, 0.85);
+  padding: 48px 32px 24px;
+}
+
+.officer-footer__container {
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.officer-footer__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 32px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.officer-footer__brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.officer-footer__emblem {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.officer-footer__brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.officer-footer__title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--officer-white);
+}
+
+.officer-footer__subtitle {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.officer-footer__nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.officer-footer__nav a {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.officer-footer__nav a:hover {
+  color: var(--officer-white);
+  text-decoration: underline;
+}
+
+.officer-footer__security {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--officer-emerald);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.officer-footer__security svg {
+  width: 20px;
+  height: 20px;
+}
+
+.officer-footer__bottom {
+  padding-top: 24px;
+  text-align: center;
+}
+
+.officer-footer__bottom p {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* ========================================================================
+   RESPONSIVE DESIGN
+   ======================================================================== */
+
+@media (max-width: 1180px) {
+  .officer-header__nav {
+    display: none;
+  }
+  
+  .officer-mobile-menu-btn {
+    display: flex;
+  }
+  
+  .officer-mobile-menu {
+    display: flex;
+  }
+}
+
+@media (max-width: 1024px) {
+  .officer-hero__container {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+  
+  .officer-hero__visual {
+    order: -1;
+  }
+  
+  .officer-services__grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .officer-announcements-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .officer-header__inner {
+    padding: 14px 20px;
+    gap: 16px;
+  }
+  
+  .officer-header__title {
+    font-size: 14px;
+  }
+  
+  .officer-header__subtitle,
+  .officer-header__badge {
+    display: none;
+  }
+  
+  .officer-hero {
+    padding: 48px 20px;
+  }
+  
+  .officer-hero__actions {
+    flex-direction: column;
+    width: 100%;
+  }
+  
+  .officer-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .officer-services,
+  .officer-announcements {
+    padding: 48px 20px;
+  }
+  
+  .officer-benefits-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .officer-announcements-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .officer-footer__top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .officer-footer__nav {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .officer-header__emblem {
+    width: 36px;
+    height: 36px;
+  }
+  
+  .officer-hero__heading {
+    font-size: 32px;
+  }
+  
+  .officer-hero__text {
+    font-size: 16px;
+  }
+  
+  .officer-panel__title {
+    font-size: 20px;
+  }
+  
+  .officer-module-row {
+    padding: 16px;
+  }
+  
+  .officer-module-row__icon {
+    width: 44px;
+    height: 44px;
+  }
+  
+  .officer-module-row__title {
+    font-size: 15px;
+  }
+}
+
+/* ========================================================================
+   ACCESSIBILITY & REDUCED MOTION
+   ======================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .officer-panel,
+  .officer-module-row {
+    border-width: 2px;
+  }
+  
+  .officer-btn {
+    border-width: 3px;
+  }
+}
+
+/* Screen reader only utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
