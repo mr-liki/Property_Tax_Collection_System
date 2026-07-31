@@ -99,7 +99,7 @@ export function AnalyticsWaterDemandPanel({ datasetIds, ward }: Props) {
   const [report, setReport] = useState<WardWaterDemandReport | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [floatingPopulation, setFloatingPopulation] = useState<number>(0);
+  const [floatingPopulation] = useState<number>(0);
   const [manualPopulation, setManualPopulation] = useState<string>("");
   const [refreshNonce, setRefreshNonce] = useState(0);
 

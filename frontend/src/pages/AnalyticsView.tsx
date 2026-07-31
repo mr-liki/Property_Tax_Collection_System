@@ -26,7 +26,6 @@ import { colorForCategory } from "../lib/categoryColors";
 import { AnalyticsScopeBar } from "../components/analytics/AnalyticsScopeBar";
 import { AnalyticsCategoryMap } from "../components/analytics/AnalyticsCategoryMap";
 import { AnalyticsFeatureTable } from "../components/analytics/AnalyticsFeatureTable";
-import { AnalyticsAiSummary } from "../components/analytics/AnalyticsAiSummary";
 import { AnalyticsQualityPanel } from "../components/analytics/AnalyticsQualityPanel";
 import { AnalyticsExportPanel } from "../components/analytics/AnalyticsExportPanel";
 import { AnalyticsManholeReadiness } from "../components/analytics/AnalyticsManholeReadiness";
@@ -314,11 +313,6 @@ export function AnalyticsView() {
       spatialSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   }, [categoryOptions]);
-
-  const appliedDatasetNames = useMemo(() => {
-    const byId = new Map(datasets.map((dataset) => [dataset.id, dataset.name]));
-    return appliedDatasetIds.map((id) => byId.get(id) ?? id);
-  }, [appliedDatasetIds, datasets]);
 
   const totalSeverity = overview
     ? overview.severity_breakdown.reduce((sum, bucket) => sum + bucket.count, 0)

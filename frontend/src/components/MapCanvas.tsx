@@ -9,7 +9,6 @@ import { ApiError } from "../lib/api";
 import { logActivity } from "../lib/activityLog";
 import { colorForCategory, UNCATEGORIZED_COLOR } from "../lib/categoryColors";
 import {
-  PROPERTY_TAX_CLASSES,
   TAX_CLASS_PROP,
   TAX_CLASS_SOURCE_PROP,
   TAX_PRINCIPAL_PROP,
@@ -5493,18 +5492,6 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
     if (!mapReady || !map) return;
 
     const baseColor = buildCategoryColorExpression(colorByCategoryRef.current);
-    const taxPairs: string[] = [];
-    for (const item of PROPERTY_TAX_CLASSES) taxPairs.push(item.key, item.color);
-    const taxClassColor = [
-      "match",
-      ["coalesce", ["get", TAX_CLASS_PROP], "Unclassified"],
-      ...taxPairs,
-      "#94a3b8",
-    ] as unknown as maplibregl.ExpressionSpecification;
-    const polygonBaseColor = propertyTaxActive ? taxClassColor : baseColor;
-    const polygonBaseOpacity: number | maplibregl.ExpressionSpecification = propertyTaxActive
-      ? 0.76
-      : DEFAULT_FILL_OPACITY;
     let selectedColor: maplibregl.ExpressionSpecification | string = baseColor;
 
     if (visualizationMode === "category" && visualizationField) {
