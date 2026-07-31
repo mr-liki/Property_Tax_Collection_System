@@ -17,6 +17,18 @@ from app.models.property_tax_assessment import (  # noqa: F401
 from app.models.property_tax_municipal_record import PropertyTaxMunicipalRecord  # noqa: F401
 from app.models.property_tax_assessment_revision import PropertyTaxAssessmentRevision  # noqa: F401
 from app.models.property_tax_demand import PropertyTaxDemand  # noqa: F401
+from app.models.public_portal import (  # noqa: F401
+    PublicComplaint,
+    PublicDataset,
+    PublicDatasetFeature,
+    PublicComplaintStatus,
+    PublicNotification,
+    PublicNotificationKind,
+    PublicOtpChallenge,
+    PublicOtpPurpose,
+    PublicSession,
+    PublicUser,
+)
 from app.models.point_verification import (  # noqa: F401
     PointVerification,
     PointVerificationStatus,

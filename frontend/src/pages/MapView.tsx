@@ -398,32 +398,7 @@ export function MapView() {
         initialPitch={mapState.pitch}
         initialBearing={mapState.bearing}
         onCameraChange={setMapState}
-        onPropertyTaxActiveChange={setPropertyTaxModeActive}
-        propertyTaxPanelOpen={propertyTaxPanelOpen}
-        onPropertyTaxPanelOpenChange={setPropertyTaxPanelOpen}
-        propertyTaxSelectedFeatureId={
-          propertyTaxModeActive && selected && classifyPropertyTaxFeature(selected).isPrincipalBuilding
-            ? selected.properties.id
-            : null
-        }
       />
-
-      {propertyTaxModeActive && selected && classifyPropertyTaxFeature(selected).isPrincipalBuilding && (
-        <PropertyTaxAssessmentPanel
-          feature={selected}
-          onClose={() => {
-            setSelected(null);
-            setPropertyTaxPanelOpen(true);
-          }}
-        />
-      )}
-
-      {propertyTaxModeActive && (!selected || !classifyPropertyTaxFeature(selected).isPrincipalBuilding) && (
-        <div className="property-assessment-pick-hint" data-testid="property-assessment-pick-hint">
-          <span aria-hidden="true">⌖</span>
-          <div><strong>Select a coloured building</strong><small>Click a principal building to open its property record and assessment.</small></div>
-        </div>
-      )}
 
       {!isMobile && !sidebarCollapsed && (
         <div
