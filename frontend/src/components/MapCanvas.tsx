@@ -9,6 +9,7 @@ import { ApiError } from "../lib/api";
 import { logActivity } from "../lib/activityLog";
 import { colorForCategory, UNCATEGORIZED_COLOR } from "../lib/categoryColors";
 import {
+  PROPERTY_TAX_CLASSES,
   TAX_CLASS_PROP,
   TAX_CLASS_SOURCE_PROP,
   TAX_PRINCIPAL_PROP,
@@ -4174,7 +4175,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
       for (const marker of markers) marker.remove();
       if (cadastralPointMarkersRef.current === markers) cadastralPointMarkersRef.current = [];
     };
-  }, [activeQuickAnalysisCardId, basemap, detectionMode, hiddenCategories, loadedFeatures, mapReady, roadInspectionActive, utilitySubCategory]);
+  }, [activeQuickAnalysisCardId, basemap, detectionMode, hiddenCategories, loadedFeatures, mapReady, propertyTaxActive, roadInspectionActive, utilitySubCategory]);
 
   useEffect(() => {
     basemapRef.current = basemap;
@@ -5122,7 +5123,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
     // While an AI Detection mode owns the map, the detection effect below
     // drives layer visibility by canonical class; this manual-checklist
     // filter must not fight it, so stand down in that case.
-    if (analysisWorkspaceActive || detectionMode || roadInspectionActive || activeQuickAnalysisCardId) return;
+    if (analysisWorkspaceActive || detectionMode || roadInspectionActive || activeQuickAnalysisCardId || propertyTaxActive) return;
     const hiddenForBase = selectedVisualizationFeatures.length > 0
       ? new Set(selectedVisualizationCompositeIds)
       : new Set<string>();
@@ -5150,7 +5151,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
     if (map.getLayer(VIZ_SELECTED_POLY_OUTLINE)) map.setFilter(VIZ_SELECTED_POLY_OUTLINE, withFeatureVisibility(POLY_BASE_FILTER, hiddenCategories, noHiddenVisualizationLayers));
     if (map.getLayer(VIZ_SELECTED_LINES)) map.setFilter(VIZ_SELECTED_LINES, withFeatureVisibility(LINE_BASE_FILTER, hiddenCategories, noHiddenVisualizationLayers));
     if (map.getLayer(VIZ_SELECTED_POINTS)) map.setFilter(VIZ_SELECTED_POINTS, withFeatureVisibility(POINT_BASE_FILTER, hiddenCategories, noHiddenVisualizationLayers));
-  }, [activeQuickAnalysisCardId, analysisWorkspaceActive, mapReady, hiddenCategories, detectionMode, roadInspectionActive, selectedVisualizationCompositeIds, selectedVisualizationFeatures.length]);
+  }, [activeQuickAnalysisCardId, analysisWorkspaceActive, mapReady, hiddenCategories, detectionMode, propertyTaxActive, roadInspectionActive, selectedVisualizationCompositeIds, selectedVisualizationFeatures.length]);
 
   // Each Quick Analysis card owns a focused cadastral view. Drain keeps only
   // building context + drain lines; utility and manhole views keep building
@@ -5492,6 +5493,18 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
     if (!mapReady || !map) return;
 
     const baseColor = buildCategoryColorExpression(colorByCategoryRef.current);
+    const taxPairs: string[] = [];
+    for (const item of PROPERTY_TAX_CLASSES) taxPairs.push(item.key, item.color);
+    const taxClassColor = [
+      "match",
+      ["coalesce", ["get", TAX_CLASS_PROP], "Unclassified"],
+      ...taxPairs,
+      "#94a3b8",
+    ] as unknown as maplibregl.ExpressionSpecification;
+    const polygonBaseColor = propertyTaxActive ? taxClassColor : baseColor;
+    const polygonBaseOpacity: number | maplibregl.ExpressionSpecification = propertyTaxActive
+      ? 0.76
+      : DEFAULT_FILL_OPACITY;
     let selectedColor: maplibregl.ExpressionSpecification | string = baseColor;
 
     if (visualizationMode === "category" && visualizationField) {
@@ -5559,12 +5572,22 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
     // separate lookup) kept showing the correct finding the whole time.
     const buildingAiFillActive = aiOverlayEnabled && (detectionMode === "drains" || detectionMode === "powerlines");
     if (map.getLayer(LAYER_POLY_FILL) && !buildingAiFillActive) {
-      map.setPaintProperty(LAYER_POLY_FILL, "fill-color", baseColor);
-      map.setPaintProperty(LAYER_POLY_FILL, "fill-opacity", DEFAULT_FILL_OPACITY);
+      map.setPaintProperty(LAYER_POLY_FILL, "fill-color", polygonBaseColor);
+      map.setPaintProperty(LAYER_POLY_FILL, "fill-opacity", polygonBaseOpacity);
     }
     if (map.getLayer(LAYER_POLY_OUTLINE)) {
-      map.setPaintProperty(LAYER_POLY_OUTLINE, "line-width", 1);
-      map.setPaintProperty(LAYER_POLY_OUTLINE, "line-opacity", 1);
+      map.setPaintProperty(LAYER_POLY_OUTLINE, "line-color", propertyTaxActive ? polygonBaseColor : baseColor);
+      map.setPaintProperty(LAYER_POLY_OUTLINE, "line-width", propertyTaxActive ? 1.25 : 1);
+      map.setPaintProperty(LAYER_POLY_OUTLINE, "line-opacity", 0.96);
+    }
+    if (map.getLayer(LAYER_POLY_FILL_CADASTRAL)) {
+      map.setPaintProperty(LAYER_POLY_FILL_CADASTRAL, "fill-color", propertyTaxActive ? taxClassColor : cadastralPolygonFillExpression());
+      map.setPaintProperty(LAYER_POLY_FILL_CADASTRAL, "fill-opacity", propertyTaxActive ? 0.76 : 0.18);
+    }
+    if (map.getLayer(LAYER_POLY_OUTLINE_CADASTRAL)) {
+      map.setPaintProperty(LAYER_POLY_OUTLINE_CADASTRAL, "line-color", propertyTaxActive ? taxClassColor : cadastralPolygonOutlineExpression());
+      map.setPaintProperty(LAYER_POLY_OUTLINE_CADASTRAL, "line-width", propertyTaxActive ? 1.25 : ["interpolate", ["linear"], ["zoom"], 12, 0.7, 18, 1.1]);
+      map.setPaintProperty(LAYER_POLY_OUTLINE_CADASTRAL, "line-opacity", propertyTaxActive ? 0.96 : 0.88);
     }
 
     if (map.getLayer(VIZ_SELECTED_POINTS)) {
@@ -5587,7 +5610,8 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
       map.setPaintProperty(VIZ_SELECTED_POLY_OUTLINE, "line-opacity", visualizationOpacity);
     }
   }, [
-    aiOverlayEnabled, basemap, detectionMode, mapReady, visualizationField,
+    aiOverlayEnabled, basemap, detectionMode, loadedFeatures, mapReady, visualizationField,
+    propertyTaxActive, propertyTaxClassFilter,
     visualizationLineWidth, visualizationMode, visualizationOpacity,
     visualizationPointSize, visualizationPreview,
   ]);

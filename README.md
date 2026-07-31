@@ -17,6 +17,7 @@ On Windows, start Docker Desktop and double-click
 `http://localhost:3000/map`. Select **Property Tax**, activate Tax mode, use a
 building class as a real filter, and click a principal building to open its
 Phase 2 assessment record.
+
 ---
 
 ## Stack at a glance
