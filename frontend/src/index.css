@@ -245,10 +245,6 @@ body {
   border-color: var(--accent);
   color: var(--accent);
 }
-.lang-toggle__code {
-  font-family: var(--font-mono);
-  letter-spacing: 0.04em;
-}
 .lang-toggle__label {
   font-family: var(--font-kannada, "Noto Serif Kannada", serif);
 }

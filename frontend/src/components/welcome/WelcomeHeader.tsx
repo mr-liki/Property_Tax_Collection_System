@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 export function WelcomeHeader() {
   return (
     <header className="welcome-header">
-      <Link to="/" className="welcome-brand" aria-label="Urban Intelligence home">
+      <Link to="/" className="welcome-brand" aria-label="PTCS home">
         <span className="welcome-brand__mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" width="22" height="22">
             <path
@@ -19,7 +19,7 @@ export function WelcomeHeader() {
             />
           </svg>
         </span>
-        <span className="welcome-brand__name">Urban Intelligence</span>
+        <span className="welcome-brand__name">PTCS</span>
       </Link>
 
       <Link to="/login" className="welcome-login-button" data-testid="welcome-login">
