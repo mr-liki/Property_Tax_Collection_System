@@ -21,7 +21,7 @@ import { ActivityView } from "./pages/ActivityView";
 
 // The Welcome page (and its Three.js scene) is route-level lazy-loaded so the
 // authenticated application bundle never pays for it.
-const WelcomeView = lazy(() => import("./pages/WelcomeView"));
+const OfficerWelcomeView = lazy(() => import("./pages/OfficerWelcomeView"));
 const CreateAccountView = lazy(() => import("./pages/CreateAccount"));
 const PublicLogin = lazy(() => import("./pages/PublicLogin"));
 const PublicDashboard = lazy(() => import("./pages/PublicDashboard"));
@@ -42,7 +42,7 @@ export default function App() {
               path="/"
               element={
                 <Suspense fallback={null}>
-                  <WelcomeView />
+                  <OfficerWelcomeView />
                 </Suspense>
               }
             />
@@ -50,7 +50,7 @@ export default function App() {
               path="/welcome"
               element={
                 <Suspense fallback={null}>
-                  <WelcomeView />
+                  <OfficerWelcomeView />
                 </Suspense>
               }
             />

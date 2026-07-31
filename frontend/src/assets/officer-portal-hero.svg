@@ -1,0 +1,168 @@
+<svg viewBox="0 0 600 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="600" height="500" fill="#F1F5F9"/>
+  
+  <!-- Decorative elements -->
+  <circle cx="480" cy="80" r="60" fill="#ECFDF5" opacity="0.6"/>
+  <circle cx="120" cy="420" r="80" fill="#ECFDF5" opacity="0.4"/>
+  
+  <!-- Government Building (left) -->
+  <g id="govt-building">
+    <!-- Building base -->
+    <rect x="50" y="200" width="120" height="180" fill="#E2E8F0"/>
+    <rect x="50" y="200" width="120" height="180" stroke="#CBD5E1" stroke-width="2"/>
+    
+    <!-- Columns -->
+    <rect x="60" y="220" width="10" height="160" fill="#94A3B8"/>
+    <rect x="85" y="220" width="10" height="160" fill="#94A3B8"/>
+    <rect x="110" y="220" width="10" height="160" fill="#94A3B8"/>
+    <rect x="135" y="220" width="10" height="160" fill="#94A3B8"/>
+    
+    <!-- Roof -->
+    <polygon points="110,180 50,210 170,210" fill="#0F172A"/>
+    
+    <!-- Flag -->
+    <rect x="108" y="160" width="4" height="40" fill="#475569"/>
+    <path d="M112 160 L140 170 L112 180 Z" fill="#059669"/>
+    
+    <!-- Windows -->
+    <rect x="70" y="240" width="15" height="20" fill="#334155" opacity="0.8"/>
+    <rect x="115" y="240" width="15" height="20" fill="#334155" opacity="0.8"/>
+    <rect x="70" y="280" width="15" height="20" fill="#334155" opacity="0.8"/>
+    <rect x="115" y="280" width="15" height="20" fill="#334155" opacity="0.8"/>
+    <rect x="70" y="320" width="15" height="20" fill="#334155" opacity="0.8"/>
+    <rect x="115" y="320" width="15" height="20" fill="#334155" opacity="0.8"/>
+    
+    <!-- Door -->
+    <rect x="90" y="340" width="30" height="40" fill="#0F172A"/>
+    <circle cx="115" cy="360" r="2" fill="#FFFFFF"/>
+  </g>
+  
+  <!-- Residential House (center-left) -->
+  <g id="house">
+    <!-- House body -->
+    <rect x="200" y="260" width="90" height="120" fill="#FFFFFF"/>
+    <rect x="200" y="260" width="90" height="120" stroke="#E2E8F0" stroke-width="2"/>
+    
+    <!-- Roof -->
+    <polygon points="245,230 190,270 300,270" fill="#059669"/>
+    <polygon points="245,230 190,270 300,270" stroke="#047857" stroke-width="2"/>
+    
+    <!-- Windows -->
+    <rect x="215" y="280" width="25" height="25" fill="#3B82F6" opacity="0.3"/>
+    <rect x="215" y="280" width="25" height="25" stroke="#CBD5E1" stroke-width="1"/>
+    <rect x="255" y="280" width="25" height="25" fill="#3B82F6" opacity="0.3"/>
+    <rect x="255" y="280" width="25" height="25" stroke="#CBD5E1" stroke-width="1"/>
+    
+    <!-- Door -->
+    <rect x="225" y="330" width="35" height="50" fill="#334155"/>
+    <circle cx="253" cy="355" r="2" fill="#CBD5E1"/>
+    
+    <!-- Chimney -->
+    <rect x="270" y="240" width="15" height="30" fill="#94A3B8"/>
+  </g>
+  
+  <!-- Office Building (center-right) -->
+  <g id="office-building">
+    <!-- Building -->
+    <rect x="320" y="180" width="100" height="200" fill="#334155"/>
+    <rect x="320" y="180" width="100" height="200" stroke="#1E293B" stroke-width="2"/>
+    
+    <!-- Windows pattern -->
+    <g id="office-windows">
+      <rect x="335" y="200" width="20" height="25" fill="#3B82F6" opacity="0.4"/>
+      <rect x="365" y="200" width="20" height="25" fill="#3B82F6" opacity="0.4"/>
+      <rect x="395" y="200" width="20" height="25" fill="#3B82F6" opacity="0.4"/>
+      
+      <rect x="335" y="240" width="20" height="25" fill="#3B82F6" opacity="0.4"/>
+      <rect x="365" y="240" width="20" height="25" fill="#3B82F6" opacity="0.4"/>
+      <rect x="395" y="240" width="20" height="25" fill="#3B82F6" opacity="0.4"/>
+      
+      <rect x="335" y="280" width="20" height="25" fill="#3B82F6" opacity="0.4"/>
+      <rect x="365" y="280" width="20" height="25" fill="#3B82F6" opacity="0.4"/>
+      <rect x="395" y="280" width="20" height="25" fill="#3B82F6" opacity="0.4"/>
+      
+      <rect x="335" y="320" width="20" height="25" fill="#3B82F6" opacity="0.4"/>
+      <rect x="365" y="320" width="20" height="25" fill="#3B82F6" opacity="0.4"/>
+      <rect x="395" y="320" width="20" height="25" fill="#3B82F6" opacity="0.4"/>
+    </g>
+    
+    <!-- Entrance -->
+    <rect x="350" y="350" width="40" height="30" fill="#0F172A"/>
+  </g>
+  
+  <!-- Trees -->
+  <g id="trees">
+    <!-- Tree 1 -->
+    <rect x="155" y="340" width="8" height="40" fill="#78350F"/>
+    <circle cx="159" cy="330" r="25" fill="#059669" opacity="0.7"/>
+    <circle cx="159" cy="330" r="25" stroke="#047857" stroke-width="1"/>
+    
+    <!-- Tree 2 -->
+    <rect x="435" y="340" width="8" height="40" fill="#78350F"/>
+    <circle cx="439" cy="330" r="25" fill="#059669" opacity="0.7"/>
+    <circle cx="439" cy="330" r="25" stroke="#047857" stroke-width="1"/>
+  </g>
+  
+  <!-- Property Tax Document (floating) -->
+  <g id="document" transform="translate(450, 120)">
+    <!-- Document background -->
+    <rect x="0" y="0" width="120" height="140" rx="8" fill="#FFFFFF"/>
+    <rect x="0" y="0" width="120" height="140" rx="8" stroke="#E2E8F0" stroke-width="2"/>
+    
+    <!-- Header bar -->
+    <rect x="0" y="0" width="120" height="30" rx="8" fill="#059669"/>
+    <text x="60" y="20" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#FFFFFF" text-anchor="middle">TAX RECORD</text>
+    
+    <!-- Document lines -->
+    <line x1="15" y1="50" x2="105" y2="50" stroke="#CBD5E1" stroke-width="2"/>
+    <line x1="15" y1="65" x2="105" y2="65" stroke="#CBD5E1" stroke-width="2"/>
+    <line x1="15" y1="80" x2="80" y2="80" stroke="#CBD5E1" stroke-width="2"/>
+    
+    <!-- Checkmark -->
+    <circle cx="60" cy="105" r="15" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+    <path d="M 53 105 L 58 110 L 68 98" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  
+  <!-- Computer Monitor with Chart (floating) -->
+  <g id="monitor" transform="translate(60, 80)">
+    <!-- Monitor base -->
+    <rect x="10" y="80" width="60" height="4" fill="#94A3B8"/>
+    <rect x="30" y="70" width="20" height="10" fill="#94A3B8"/>
+    
+    <!-- Screen -->
+    <rect x="0" y="0" width="80" height="70" rx="4" fill="#0F172A"/>
+    <rect x="0" y="0" width="80" height="70" rx="4" stroke="#334155" stroke-width="2"/>
+    
+    <!-- Screen content - Chart -->
+    <rect x="8" y="10" width="64" height="52" fill="#1E293B"/>
+    
+    <!-- Chart bars -->
+    <rect x="15" y="40" width="8" height="15" fill="#3B82F6"/>
+    <rect x="28" y="32" width="8" height="23" fill="#059669"/>
+    <rect x="41" y="28" width="8" height="27" fill="#10B981"/>
+    <rect x="54" y="35" width="8" height="20" fill="#3B82F6"/>
+    
+    <!-- Chart axis -->
+    <line x1="12" y1="55" x2="68" y2="55" stroke="#64748B" stroke-width="1"/>
+    <line x1="12" y1="15" x2="12" y2="55" stroke="#64748B" stroke-width="1"/>
+  </g>
+  
+  <!-- Security Badge -->
+  <g id="security-badge" transform="translate(480, 340)">
+    <rect x="0" y="0" width="90" height="50" rx="8" fill="#0F172A"/>
+    <rect x="0" y="0" width="90" height="50" rx="8" stroke="#334155" stroke-width="2"/>
+    
+    <!-- Shield icon -->
+    <path d="M 15 15 L 15 28 C 15 35 20 38 25 40 C 30 38 35 35 35 28 L 35 15 L 25 12 Z" fill="#059669"/>
+    <path d="M 20 25 L 23 28 L 30 20" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    
+    <!-- Text -->
+    <text x="45" y="22" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#FFFFFF">FOR AUTHORIZED</text>
+    <text x="45" y="35" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#FFFFFF">OFFICERS ONLY</text>
+  </g>
+  
+  <!-- Ground/baseline -->
+  <rect x="0" y="380" width="600" height="120" fill="#CBD5E1" opacity="0.2"/>
+  <line x1="0" y1="380" x2="600" y2="380" stroke="#94A3B8" stroke-width="2"/>
+</svg>
