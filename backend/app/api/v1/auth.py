@@ -2,21 +2,25 @@
 Authentication endpoints.
 
 Endpoints:
-  POST /api/auth/login            - email + password -> access/refresh tokens
-  POST /api/auth/logout           - closes the session and clears auth cookies
-  POST /api/auth/heartbeat        - updates current session activity
-  POST /api/auth/change-password  - changes the current user's password
-  GET  /api/auth/me               - returns the current user
-  POST /api/auth/refresh          - rotates the access token
+  POST   /api/auth/login            - email + password -> access/refresh tokens
+  POST   /api/auth/logout           - closes the session and clears auth cookies
+  POST   /api/auth/heartbeat        - updates current session activity
+  POST   /api/auth/change-password  - changes the current user's password
+  GET    /api/auth/me               - returns the current user
+  PATCH  /api/auth/me               - updates the current user's editable profile fields
+  POST   /api/auth/refresh          - rotates the access token
+  PUT    /api/auth/avatar           - uploads/replaces the current user's profile photo
+  GET    /api/auth/avatar/{user_id} - streams a user's profile photo
 """
 from __future__ import annotations
 
+import io
 import logging
 import uuid
 from datetime import datetime, timezone
 
 import jwt
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -40,11 +44,16 @@ from app.schemas.auth import (
     HeartbeatRequest,
     LoginRequest,
     TokenResponse,
+    UpdateProfileRequest,
 )
 from app.schemas.user import UserPublic
+from app.services.storage import delete_object, get_object_bytes, upload_stream
 
 log = logging.getLogger("davangere.auth")
 router = APIRouter()
+
+_ALLOWED_AVATAR_TYPES = {"image/jpeg", "image/png", "image/webp"}
+_MAX_AVATAR_BYTES = 5 * 1024 * 1024
 
 
 def _set_auth_cookies(
@@ -52,9 +61,21 @@ def _set_auth_cookies(
     access: str,
     refresh: str,
     session_id: uuid.UUID,
+    *,
+    remember: bool = True,
 ) -> None:
+    """Set the three auth cookies.
+
+    When ``remember`` is False, the refresh/session cookies are set without
+    ``max_age`` so the browser drops them at the end of the browser session
+    (i.e. the user is asked to sign in again next time they open the app).
+    When True, they persist for ``jwt_refresh_ttl_days`` so the user lands
+    straight in the portal on their next visit. Either way the raw password
+    is never stored anywhere client-side.
+    """
     settings = get_settings()
     is_prod = settings.app_env == "production"
+    persistent_kwargs = {"max_age": settings.jwt_refresh_ttl_days * 86400} if remember else {}
 
     response.set_cookie(
         "access_token",
@@ -71,8 +92,8 @@ def _set_auth_cookies(
         httponly=True,
         secure=is_prod,
         samesite="lax",
-        max_age=settings.jwt_refresh_ttl_days * 86400,
         path="/",
+        **persistent_kwargs,
     )
     response.set_cookie(
         "session_id",
@@ -80,8 +101,8 @@ def _set_auth_cookies(
         httponly=True,
         secure=is_prod,
         samesite="lax",
-        max_age=settings.jwt_refresh_ttl_days * 86400,
         path="/",
+        **persistent_kwargs,
     )
 
 
@@ -188,6 +209,7 @@ async def login(
         access,
         refresh,
         session_id,
+        remember=payload.remember,
     )
 
     db.add(
@@ -410,6 +432,28 @@ async def me(
     return UserPublic.model_validate(user)
 
 
+@router.patch("/me", response_model=UserPublic)
+async def update_me(
+    payload: UpdateProfileRequest,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> UserPublic:
+    result = await db.execute(select(User).where(User.id == user.id).with_for_update())
+    locked_user = result.scalar_one_or_none()
+    if locked_user is None:
+        raise HTTPException(status_code=401, detail="User not found")
+
+    name = payload.name.strip()
+    if not name:
+        raise HTTPException(status_code=422, detail="Name cannot be blank")
+
+    locked_user.name = name
+    await db.commit()
+    await db.refresh(locked_user)
+
+    return UserPublic.model_validate(locked_user)
+
+
 @router.post("/refresh")
 async def refresh_token(
     request: Request,
@@ -485,3 +529,58 @@ async def refresh_token(
         "access_token": access,
         "token_type": "bearer",
     }
+
+
+@router.put("/avatar", response_model=UserPublic)
+async def update_avatar(
+    file: UploadFile = File(...),
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> UserPublic:
+    content_type = (file.content_type or "").lower()
+    if content_type not in _ALLOWED_AVATAR_TYPES:
+        raise HTTPException(status_code=422, detail="Profile photo must be JPG, PNG, or WebP")
+
+    payload = await file.read(_MAX_AVATAR_BYTES + 1)
+    if not payload:
+        raise HTTPException(status_code=422, detail="Profile photo is empty")
+    if len(payload) > _MAX_AVATAR_BYTES:
+        raise HTTPException(status_code=413, detail="Profile photo exceeds the 5 MB upload limit")
+
+    result = await db.execute(select(User).where(User.id == user.id).with_for_update())
+    locked_user = result.scalar_one_or_none()
+    if locked_user is None:
+        raise HTTPException(status_code=401, detail="User not found")
+
+    previous_key = locked_user.avatar_key
+    key = f"avatars/{locked_user.id}/{uuid.uuid4().hex[:10]}"
+    await upload_stream(io.BytesIO(payload), key=key, content_type=content_type)
+
+    locked_user.avatar_key = key
+    locked_user.avatar_content_type = content_type
+    await db.commit()
+    await db.refresh(locked_user)
+
+    if previous_key and previous_key != key:
+        await delete_object(previous_key)
+
+    return UserPublic.model_validate(locked_user)
+
+
+@router.get("/avatar/{user_id}")
+async def get_avatar(
+    user_id: uuid.UUID,
+    _: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    result = await db.execute(select(User).where(User.id == user_id))
+    target = result.scalar_one_or_none()
+    if target is None or not target.avatar_key:
+        raise HTTPException(status_code=404, detail="Profile photo not found")
+
+    try:
+        payload = await get_object_bytes(target.avatar_key)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=404, detail="Profile photo is unavailable") from exc
+
+    return Response(content=payload, media_type=target.avatar_content_type or "application/octet-stream")

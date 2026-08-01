@@ -39,29 +39,29 @@ from app.schemas.property_tax import (
 router = APIRouter()
 
 IDENTIFIER_ALIASES = {
-    "property_id": ["property id", "property_id", "propertyid", "pid", "new pid", "existing pid", "khata no", "khata number"],
-    "assessment_number": ["assessment number", "assessment no", "assessment_number", "assessmentno", "assmt no", "assmt number"],
-    "sas_number": ["sas number", "sas no", "sas_number", "sasno"],
-    "door_number": ["door number", "door no", "door_number", "doorno", "house no", "house number"],
+    "property_id": ["property id", "property_id", "propertyid", "pid", "new pid", "existing pid", "khata no", "khata number", "prop id", "prop_id", "property no", "property number", "tax id", "taxid", "building no", "building number", "bldg id", "bldg no", "objectid", "fid"],
+    "assessment_number": ["assessment number", "assessment no", "assessment_number", "assessmentno", "assmt no", "assmt number", "assess no", "assess num", "asm no", "asm number", "tax no", "tax number"],
+    "sas_number": ["sas number", "sas no", "sas_number", "sasno", "sas num", "sas"],
+    "door_number": ["door number", "door no", "door_number", "doorno", "house no", "house number", "h no", "door num"],
 }
 
 COLUMN_ALIASES = {
     **IDENTIFIER_ALIASES,
-    "gis_feature_id": ["gis feature id", "gis_feature_id", "feature id", "feature_id", "building feature id"],
-    "owner_name": ["owner name", "owner_name", "owner", "property owner", "assessee name", "tax payer name"],
-    "owner_mobile": ["owner mobile", "mobile", "mobile number", "phone", "contact number"],
-    "address": ["address", "property address", "postal address", "street address"],
-    "municipal_use": ["property use", "building use", "usage", "use type", "classification", "property_type", "property type"],
-    "occupancy_status": ["occupancy", "occupancy status", "tenure", "occupied by"],
-    "construction_type": ["construction type", "building type", "structure type", "construction"],
-    "tax_zone": ["tax zone", "zone", "value zone", "property zone"],
-    "municipal_plot_area_sqm": ["plot area", "plot area sqm", "site area", "property area", "plot extent"],
-    "municipal_built_up_area_sqm": ["built up area", "built-up area", "builtup area", "taxable area", "building area"],
-    "municipal_floor_count": ["floor count", "number of floors", "no of floors", "floors", "total floors"],
-    "annual_rate_per_sqm": ["annual rate per sqm", "rate per sqm", "tax rate", "annual rate", "rate"],
-    "financial_year": ["financial year", "fy", "assessment year", "tax year"],
-    "source_latitude": ["latitude", "lat", "property latitude", "building latitude", "y"],
-    "source_longitude": ["longitude", "lon", "lng", "property longitude", "building longitude", "x"],
+    "gis_feature_id": ["gis feature id", "gis_feature_id", "feature id", "feature_id", "building feature id", "featureid", "gisid", "gis_id"],
+    "owner_name": ["owner name", "owner_name", "owner", "property owner", "assessee name", "tax payer name", "taxpayer", "holder", "occupant name", "own name"],
+    "owner_mobile": ["owner mobile", "mobile", "mobile number", "phone", "contact number", "mobile no", "phone no", "contact", "owner mobile no"],
+    "address": ["address", "property address", "postal address", "street address", "location", "premises address"],
+    "municipal_use": ["property use", "building use", "usage", "use type", "classification", "property_type", "property type", "use code", "use", "category", "class", "bldg use", "bldg type", "prop use", "landuse", "building class", "mixed type", "sub uses", "occupancy use", "land use", "current use"],
+    "occupancy_status": ["occupancy", "occupancy status", "tenure", "occupied by", "occ status", "ownership", "occ type", "status", "rental", "tenant status", "holder type"],
+    "construction_type": ["construction type", "building type", "structure type", "construction", "const type", "structure", "struct type", "roof type", "building material", "material", "bldg material", "wall type", "roof material", "type of building"],
+    "tax_zone": ["tax zone", "zone", "value zone", "property zone", "zone code", "zone id", "rate zone", "val zone", "zone name"],
+    "municipal_plot_area_sqm": ["plot area", "plot area sqm", "site area", "property area", "plot extent", "plot size", "lot area", "lot size", "land area", "parcel area", "parcel size", "extent", "area sqm", "area sqft", "plot sqmts", "extent of the plot as per survey", "surveyed plot area"],
+    "municipal_built_up_area_sqm": ["built up area", "built-up area", "builtup area", "taxable area", "building area", "total area", "carpet area", "construction area", "floor area", "total floor area", "tfa", "gross area", "built area", "approx building area sqm", "documented building area sqm"],
+    "municipal_floor_count": ["floor count", "number of floors", "no of floors", "floors", "total floors", "num floors", "stories", "storeys", "height", "no of storeys", "total storeys", "floor no", "nbr floors", "total no of floors"],
+    "annual_rate_per_sqm": ["annual rate per sqm", "rate per sqm", "tax rate", "annual rate", "rate", "unit rate", "property tax rate", "tax rate per sqm", "rate sqmt", "rate sqm", "sr rate"],
+    "financial_year": ["financial year", "fy", "assessment year", "tax year", "year", "fiscal year"],
+    "source_latitude": ["latitude", "lat", "property latitude", "building latitude", "y", "lat_y", "coord_y"],
+    "source_longitude": ["longitude", "lon", "lng", "property longitude", "building longitude", "x", "long_x", "coord_x"],
 }
 
 FEATURE_ID_ALIASES = [alias for values in IDENTIFIER_ALIASES.values() for alias in values]
@@ -200,15 +200,35 @@ def _looks_like_building(feature: Feature) -> bool:
     key_text = " ".join(str(key).lower() for key in attributes)
     value_text = " ".join(str(value).lower() for value in attributes.values() if value is not None)
     identity = " ".join(filter(None, [str(feature.category or "").lower(), str(feature.label or "").lower(), key_text]))
-    excluded = ("ward boundary", "road boundary", "road center", "drain", "manhole", "utility", "parcel", "plot boundary")
+    
+    # Exclude obvious non-buildings
+    excluded = ("ward boundary", "road boundary", "road center", "drain", "manhole", "utility", "parcel", "plot boundary", "street", "path")
     if any(token in identity for token in excluded) and "building" not in identity:
         return False
-    if "building" in identity or "structure" in identity:
+    
+    # Positive building indicators
+    if "building" in identity or "structure" in identity or "premise" in identity or "house" in identity:
         return True
-    building_keys = ("buildinguse", "bldguse", "buildingtype", "bldgtype", "structureuse", "nooffloors", "numberoffloors", "builtuparea", "flooruse")
+    
+    # Building-related attribute keys (expanded list with more patterns)
+    building_keys = (
+        "buildinguse", "bldguse", "buildingtype", "bldgtype", "structureuse", "propertyuse", "propuse",
+        "nooffloors", "numberoffloors", "floorcount", "floors", "stories", "storeys",
+        "builtuparea", "builtarea", "footprint", "coverage", "plintharea",
+        "flooruse", "occupancy", "construction", "consttype", "rooftype",
+        "owner", "ownername", "taxpayer", "assessee", "doornum", "houseno",
+        "propertyid", "assessmentno", "taxzone", "taxid", "premiseid"
+    )
     if any(token in _normalize_key(key_text) for token in building_keys):
         return True
-    return any(token in value_text for token in ("residential", "commercial", "mixed use", "industrial", "dilapidated"))
+    
+    # Building use indicators in values (expanded)
+    building_values = (
+        "residential", "commercial", "mixed use", "industrial", "dilapidated",
+        "rcc", "pucca", "kutcha", "framed", "loadbearing",
+        "owner occupied", "tenant", "rented", "vacant", "under construction"
+    )
+    return any(token in value_text for token in building_values)
 
 
 ASSESSMENT_REVISION_FIELDS = (
@@ -429,12 +449,25 @@ async def get_survey_enrichment(
               AND GeometryType(p.geom) IN ('POLYGON', 'MULTIPOLYGON')
               AND ST_Intersects(p.geom, ST_PointOnSurface(b.geom))
               AND (
-                    lower(coalesce(p.category, '')) ~ '(plot|parcel|property)'
-                 OR lower(coalesce(p.attributes->>'Layer', '')) ~ '(plot|parcel|property)'
+                    lower(coalesce(p.category, '')) ~ '(plot|parcel|property|lot|site|land)'
+                 OR lower(coalesce(p.attributes->>'Layer', '')) ~ '(plot|parcel|property|lot|site|land)'
+                 OR lower(coalesce(p.attributes->>'layer', '')) ~ '(plot|parcel|property|lot|site|land)'
                  OR p.attributes ? 'Plot'
                  OR p.attributes ? 'Plot_ID'
+                 OR p.attributes ? 'PLOT_ID'
+                 OR p.attributes ? 'Plot_No'
+                 OR p.attributes ? 'PLOT_NO'
+                 OR p.attributes ? 'Parcel_ID'
+                 OR p.attributes ? 'PARCEL_ID'
+                 OR p.attributes ? 'Lot_ID'
+                 OR p.attributes ? 'LOT_ID'
                  OR p.attributes ? 'Existing_PID'
+                 OR p.attributes ? 'EXISTING_PID'
                  OR p.attributes ? 'Extent_of_the_Plot_as_per_survey'
+                 OR p.attributes ? 'Plot_Area'
+                 OR p.attributes ? 'PLOT_AREA'
+                 OR p.attributes ? 'Site_Area'
+                 OR p.attributes ? 'SITE_AREA'
               )
             ORDER BY
                 CASE WHEN ST_Covers(p.geom, ST_PointOnSurface(b.geom)) THEN 0 ELSE 1 END,

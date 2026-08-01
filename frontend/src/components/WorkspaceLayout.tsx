@@ -9,11 +9,10 @@ import {
   type TransitionEvent,
 } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import governmentLogo from "../assets/government-karnataka-logo.png";
-import { useAuth, type AuthUser, type Role } from "../context/AuthContext";
+import type { AuthUser, Role } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { STRINGS } from "../i18n/translations";
-import { NotificationBell, type NotificationItem } from "./NotificationBell";
+import { SharedTopHeader } from "./SharedTopHeader";
 import type { FeatureFilter } from "../lib/types";
 import { searchFeatureFids, type FidSearchResult } from "../lib/features";
 import type { DatasetRow } from "../lib/workflow";
@@ -24,16 +23,6 @@ import {
   DEFAULT_QUICK_ANALYSIS_VIEW_STATE,
   type QuickAnalysisViewState,
 } from "../lib/quickAnalysisViewState";
-import {
-  fetchRemediationUpdates,
-  markRemediationUpdateRead,
-  type RemediationUpdateItem,
-} from "../lib/pointVerifications";
-import {
-  fetchOfficerPublicComplaintNotifications,
-  markOfficerPublicComplaintNotificationRead,
-  type OfficerPublicComplaintNotification,
-} from "../lib/publicPortal";
 
 type ClearButtonPhase = "hidden" | "detaching" | "visible" | "reattaching";
 
@@ -433,163 +422,13 @@ function TabsNav({ pathname, user }: { pathname: string; user: AuthUser | null }
  * pages was getting wiped out the moment you left it.
  */
 export function WorkspaceLayout() {
-  const { user } = useAuth();
-
-  const { t, lang, toggle } = useLanguage();
   const location = useLocation();
-  const navigate = useNavigate();
 
-  const roleLabel =
-    user
-      ? ({
-          commissioner: "Commissioner",
-          aee: "AEE",
-          ae: "AE",
-          mla: "MLA",
-          admin: "Administrator",
-          architect: "Architect",
-        } as Record<string, string>)[user.role] ?? user.role
-      : "";
-
-  const [workflowUpdates, setWorkflowUpdates] = useState<RemediationUpdateItem[]>([]);
-  const [publicComplaintUpdates, setPublicComplaintUpdates] = useState<OfficerPublicComplaintNotification[]>([]);
-  const [notificationsLoading, setNotificationsLoading] = useState(false);
-
-  const loadWorkflowNotifications = useCallback(async () => {
-    if (!user) {
-      setWorkflowUpdates([]);
-      setPublicComplaintUpdates([]);
-      return;
-    }
-    const controller = new AbortController();
-    setNotificationsLoading(true);
-    try {
-      const canReceivePublicComplaints = ["ae", "aee", "commissioner"].includes(user.role);
-      const [workflowResult, publicResult] = await Promise.allSettled([
-        fetchRemediationUpdates(controller.signal),
-        canReceivePublicComplaints
-          ? fetchOfficerPublicComplaintNotifications(controller.signal)
-          : Promise.resolve([] as OfficerPublicComplaintNotification[]),
-      ]);
-
-      // Preserve the existing remediation notification workflow even when the
-      // optional public-complaint endpoint is unavailable or still bootstrapping.
-      if (workflowResult.status === "fulfilled") {
-        setWorkflowUpdates(workflowResult.value);
-      } else if ((workflowResult.reason as Error).name !== "AbortError") {
-        console.error("Unable to load workflow notifications", workflowResult.reason);
-      }
-
-      if (publicResult.status === "fulfilled") {
-        setPublicComplaintUpdates(publicResult.value);
-      } else if ((publicResult.reason as Error).name !== "AbortError") {
-        console.error("Unable to load public complaint notifications", publicResult.reason);
-      }
-    } finally {
-      setNotificationsLoading(false);
-    }
-  }, [user?.id, user?.role]);
-
-  useEffect(() => {
-    void loadWorkflowNotifications();
-    const timer = window.setInterval(() => void loadWorkflowNotifications(), 30_000);
-    const refresh = () => void loadWorkflowNotifications();
-    window.addEventListener("remediation-notifications-changed", refresh);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener("remediation-notifications-changed", refresh);
-    };
-  }, [loadWorkflowNotifications]);
-
-  const workflowNotifications = useMemo<NotificationItem[]>(() => {
-    const remediationItems = workflowUpdates.map((item) => {
-      const title =
-        item.source === "remediation_submitted"
-          ? user?.role === "admin"
-            ? "Architect remediation approval required"
-            : "AEE approval required"
-          : item.source === "remediation_returned"
-            ? "Work returned for correction"
-            : item.source === "remediation_commissioner_accepted"
-              ? "Commissioner accepted work"
-              : item.source === "remediation_approved"
-                ? "Admin approved remediation"
-                : item.source === "remediation_rejected"
-                  ? "Admin returned remediation"
-                  : item.source === "remediation_aee_approved" && user?.role === "commissioner"
-                    ? "Commissioner acceptance required"
-                    : "AEE approved work as Good";
-      return {
-        id: item.notification_id,
-        title,
-        body: item.message,
-        timestamp: new Date(item.created_at).toLocaleString(),
-        read: Boolean(item.read_at),
-        workflowVerificationId: item.verification_id,
-      } satisfies NotificationItem;
-    });
-
-    const publicItems = publicComplaintUpdates.map((item) => ({
-      id: item.notification_id,
-      title: item.title,
-      body: item.message,
-      timestamp: new Date(item.created_at).toLocaleString(),
-      read: Boolean(item.read_at),
-      publicComplaintId: item.complaint_id,
-    } satisfies NotificationItem));
-
-    return [...publicItems, ...remediationItems].sort((left, right) =>
-      new Date(right.timestamp ?? 0).getTime() - new Date(left.timestamp ?? 0).getTime()
-    );
-  }, [workflowUpdates, publicComplaintUpdates, user?.role]);
-
-  const unreadWorkflowCount = useMemo(
-    () =>
-      workflowUpdates.filter((item) => !item.read_at).length +
-      publicComplaintUpdates.filter((item) => !item.read_at).length,
-    [workflowUpdates, publicComplaintUpdates],
-  );
-
-  const openWorkflowNotification = useCallback(async (item: NotificationItem) => {
-    if (item.publicComplaintId) {
-      setPublicComplaintUpdates((current) => current.map((update) =>
-        update.notification_id === item.id
-          ? { ...update, read_at: update.read_at ?? new Date().toISOString() }
-          : update
-      ));
-      try {
-        await markOfficerPublicComplaintNotificationRead(item.id);
-      } catch (reason) {
-        console.error("Unable to mark public complaint notification as read", reason);
-      }
-      navigate(`/public-complaints/${encodeURIComponent(item.publicComplaintId)}`);
-      return;
-    }
-
-    if (!item.workflowVerificationId) return;
-    setWorkflowUpdates((current) => current.map((update) =>
-      update.notification_id === item.id
-        ? { ...update, read_at: update.read_at ?? new Date().toISOString() }
-        : update
-    ));
-    try {
-      await markRemediationUpdateRead(item.id);
-    } catch (reason) {
-      console.error("Unable to mark workflow notification as read", reason);
-    }
-    const query = new URLSearchParams({
-      workflowVerification: item.workflowVerificationId,
-      workflowNotification: item.id,
-    });
-    navigate(`/map?${query.toString()}`);
-  }, [navigate]);
+  // Notification data/handlers now live in useWorkflowNotifications, shared
+  // by SharedTopHeader on every authenticated page (see that hook).
 
   const [selectedDatasets, setSelectedDatasets] = useState<DatasetRow[]>([]);
   const [mapSelectedDatasets, setMapSelectedDatasets] = useState<DatasetRow[]>([]);
-  const mapSelectedDatasetIds = useMemo(
-    () => mapSelectedDatasets.map((dataset) => dataset.id),
-    [mapSelectedDatasets]
-  );
   const [rasterSettingsById, setRasterSettingsById] =
     useState<Record<string, RasterDisplaySettings>>({});
   const [basemap, setBasemap] = useState<Basemap>("street");
@@ -698,27 +537,13 @@ export function WorkspaceLayout() {
 
   return (
     <div className="workspace" data-testid="workspace">
-      <header
-        className={`workspace__topbar${showSearch ? " workspace__topbar--search-mode" : ""}`}
-        data-testid="topbar"
-      >
-        <NavLink to="/dashboard" className="workspace__brand" data-testid="brand-home">
-          <span className="workspace__mark" aria-hidden="true">
-            <img src={governmentLogo} alt="" />
-          </span>
-          <div className="workspace__title-group">
-            <span className="workspace__title">Property Tax Collection System</span>
-            <span className="workspace__subtitle">Officer Portal</span>
-          </div>
-        </NavLink>
-
-        <TabsNav pathname={location.pathname} user={user} />
-
-        {showSearch && (
-          <>
-            {/* Mobile-only (see .workspace__menu-btn in mobile.css) — desktop
+      <SharedTopHeader
+        leftExtra={
+          showSearch ? (
+            /* Mobile-only (see .workspace__menu-btn in mobile.css) — desktop
                keeps the Data Sources sidebar permanently visible, so it has
-               no need for a drawer toggle. */}
+               no need for a drawer toggle. This is a Map-page-specific
+               control, not part of the shared header itself. */
             <button
               type="button"
               className="workspace__menu-btn"
@@ -730,57 +555,9 @@ export function WorkspaceLayout() {
                 <path d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
-            {
-          /* Mobile-only (see .workspace__menu-btn in mobile.css) — desktop
-             keeps the Data Sources sidebar permanently visible. */}
-          </>
-        )}
-
-        <div className="workspace__right">
-          <NavLink
-            to="/grievance"
-            data-testid="tab-grievance"
-            className={({ isActive }) => `tabs__single${isActive ? " active" : ""}`}
-          >
-            <span>{t("nav.grievance")}</span>
-          </NavLink>
-          {showSearch && (
-            <div className="workspace__search">
-              <FidSearch datasetIds={mapSelectedDatasetIds} />
-            </div>
-          )}
-          <button
-            type="button"
-            className="lang-toggle"
-            onClick={toggle}
-            data-testid="lang-toggle"
-            title={lang === "en" ? "Switch to Kannada" : "ಇಂಗ್ಲಿಷ್‌ಗೆ ಬದಲಾಯಿಸಿ"}
-            aria-label="Toggle language"
-          >
-            <span className="lang-toggle__code">{lang === "en" ? "EN" : "KN"}</span>
-            <span className="lang-toggle__label">{lang === "en" ? "ಕನ್ನಡ" : "English"}</span>
-          </button>
-
-          <NotificationBell
-            notifications={workflowNotifications}
-            unreadCount={unreadWorkflowCount}
-            loading={notificationsLoading}
-            onOpen={() => void loadWorkflowNotifications()}
-            onNotificationClick={openWorkflowNotification}
-          />
-
-          <button
-            type="button"
-            className="user-avatar"
-            onClick={() => navigate("/profile")}
-            data-testid="topbar-user"
-            title={user ? `${user.name} · ${roleLabel}` : "Profile"}
-            aria-label={user ? `Open profile for ${user.name}` : "Open profile"}
-          >
-            {(user?.name ?? "?").trim().charAt(0).toUpperCase()}
-          </button>
-        </div>
-      </header>
+          ) : null
+        }
+      />
 
       <main className="workspace__body" data-testid="workspace-body">
         <Outlet context={outletContext} />
@@ -788,6 +565,14 @@ export function WorkspaceLayout() {
     </div>
   );
 }
+
+// FidSearch and TabsNav are no longer rendered — the topbar now matches the
+// Officer Dashboard's navbar exactly (brand, Officer Portal badge, Help,
+// notifications, user menu) with no tabs/search/language toggle. Both
+// components are kept intact here in case that navigation needs to come
+// back in some form later.
+void FidSearch;
+void TabsNav;
 
 // Keep the browser tab title in sync with the active view.
 export function useTabTitle(base = "Davangere Urban Survey") {

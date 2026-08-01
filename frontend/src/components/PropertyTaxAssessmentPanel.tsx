@@ -10,9 +10,11 @@ import {
 import { ApiError } from "../lib/api";
 import type { UrbanFeature } from "../lib/types";
 import { classifyPropertyTaxFeature, propertyTaxColor } from "../lib/propertyTax";
+import { RATE_REFERENCE_DOWNLOAD_URL, RATE_REFERENCE_SOURCE_FILE } from "../lib/propertyTaxRateReference";
 import {
   PROPERTY_TAX_DISCREPANCY_OPTIONS,
   PROPERTY_TAX_STATUS_OPTIONS,
+  INDICATIVE_PROPERTY_TAX_RATE_SOURCE,
   applyMunicipalRecordToPayload,
   applySurveyEnrichmentToFeature,
   blankAssessmentPayload,
@@ -443,6 +445,32 @@ export function PropertyTaxAssessmentPanel({ feature, onClose }: Props) {
         <div><span>Version</span><strong>{record?.version ?? "New"}</strong></div>
       </div>
 
+      <div className="property-assessment-panel__classification">
+        <div><span>Physical feature</span><strong>{classification.physicalClass.replace(/-/g, " ")}</strong></div>
+        {classification.constructionType && (
+          <div><span>Construction type</span><strong>{classification.constructionType.replace(/-/g, " ")}</strong></div>
+        )}
+        <div><span>Property use</span><strong>{classification.propertyUse.replace(/-/g, " ")}</strong></div>
+        <div>
+          <span>Status</span>
+          <strong className={classification.classificationStatus === "needs-review" ? "is-review" : classification.classificationStatus === "classified" ? "is-classified" : ""}>
+            {classification.classificationStatus.replace(/-/g, " ")}
+          </strong>
+        </div>
+        <div><span>Confidence</span><strong>{classification.confidence}%</strong></div>
+        {classification.buildingIdValue && <div><span>Building ID</span><strong>{classification.buildingIdValue}</strong></div>}
+        {classification.areaSqmValue !== null && <div><span>Area (sqm)</span><strong>{formatNumber(classification.areaSqmValue)}</strong></div>}
+        {classification.areaSqftValue !== null && <div><span>Area (sqft)</span><strong>{formatNumber(classification.areaSqftValue)}</strong></div>}
+        {classification.latitudeValue !== null && classification.longitudeValue !== null && (
+          <div><span>Lat / Long</span><strong>{classification.latitudeValue.toFixed(5)}, {classification.longitudeValue.toFixed(5)}</strong></div>
+        )}
+      </div>
+      {classification.classificationReasons.length > 0 && (
+        <div className="property-assessment-panel__classification-reason">
+          <b>Reason</b>{classification.classificationReasons.join(" · ")}
+        </div>
+      )}
+
       <nav className="property-assessment-panel__tabs">
         <button type="button" className={tab === "record" ? "is-active" : ""} onClick={() => setTab("record")}>Property record</button>
         <button type="button" className={tab === "comparison" ? "is-active" : ""} onClick={() => setTab("comparison")}>GIS comparison</button>
@@ -503,7 +531,21 @@ export function PropertyTaxAssessmentPanel({ feature, onClose }: Props) {
             <div className="property-assessment-panel__section-title"><strong>Provisional annual tax assessment</strong><span>Area, building use, floors and indicative rates are loaded automatically from the GIS survey</span></div>
             <div className="property-assessment-panel__formula">GIS taxable area × indicative annual rate × floor/use factor × zone × construction × age + cess + service charge − rebate − exemption</div>
             <div className="property-assessment-panel__rate-note">
-              <div><strong>Indicative rate loaded automatically</strong><span>{snapshot.indicative_rate_source}</span></div>
+              <div>
+                <strong>Indicative rate loaded automatically</strong>
+                {snapshot.indicative_rate_source === INDICATIVE_PROPERTY_TAX_RATE_SOURCE ? (
+                  <a
+                    href={RATE_REFERENCE_DOWNLOAD_URL}
+                    download={RATE_REFERENCE_SOURCE_FILE}
+                    className="property-assessment-panel__rate-source-link"
+                    data-testid="download-rate-reference"
+                  >
+                    {snapshot.indicative_rate_source} — download {RATE_REFERENCE_SOURCE_FILE}
+                  </a>
+                ) : (
+                  <span>{snapshot.indicative_rate_source}</span>
+                )}
+              </div>
               <b>₹{formatNumber(form.annual_rate_per_sqm)} / sqm / year</b>
             </div>
             <div className="property-assessment-panel__grid">

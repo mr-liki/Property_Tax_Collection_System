@@ -5,6 +5,7 @@ interface Props {
   total: number;
   classified: number;
   unclassified: number;
+  vacantSites?: number;
   counts: Record<PropertyTaxClass, number>;
   selectedClass: PropertyTaxClass | null;
   onToggleActive: () => void;
@@ -17,6 +18,7 @@ export function PropertyTaxPanel({
   total,
   classified,
   unclassified,
+  vacantSites = 0,
   counts,
   selectedClass,
   onToggleActive,
@@ -54,6 +56,7 @@ export function PropertyTaxPanel({
         <div><strong>{total.toLocaleString()}</strong><span>Principal buildings</span></div>
         <div><strong>{classified.toLocaleString()}</strong><span>Classified</span></div>
         <div><strong>{unclassified.toLocaleString()}</strong><span>Needs review</span></div>
+        <div><strong>{vacantSites.toLocaleString()}</strong><span>Vacant / open sites</span></div>
       </div>
 
       <div className="property-tax-panel__section-head">
@@ -71,7 +74,7 @@ export function PropertyTaxPanel({
       <div className="property-tax-panel__legend">
         {PROPERTY_TAX_CLASSES.map((item) => {
           const count = counts[item.key] ?? 0;
-          if (count === 0 && item.key !== "Unclassified") return null;
+          if (count === 0) return null;
           return (
             <button
               type="button"
@@ -92,7 +95,7 @@ export function PropertyTaxPanel({
 
       <div className="property-tax-panel__note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></svg>
-        <span>Only principal building polygons are counted. Rooflines, steps, porches and transformer areas remain excluded.</span>
+        <span>Buildings are classified by property use where a reliable survey field exists. Buildings without a usable field are marked Needs Review, not guessed as Residential or Commercial.</span>
       </div>
     </section>
   );

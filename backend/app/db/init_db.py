@@ -400,6 +400,8 @@ async def _ensure_spatial_index() -> None:
             )
         )
         await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;"))
+        await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_key VARCHAR(1024);"))
+        await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_content_type VARCHAR(128);"))
         await conn.execute(
             text(
                 "UPDATE users SET role = UPPER(role) "

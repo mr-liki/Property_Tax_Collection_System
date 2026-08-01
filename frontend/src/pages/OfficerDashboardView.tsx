@@ -2,6 +2,13 @@ import { useAuth } from "../context/AuthContext";
 import { Link } from "react-router-dom";
 import { OfficerAppShell } from "../components/OfficerAppShell";
 
+function todayLabel(): string {
+  const now = new Date();
+  const date = now.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+  const weekday = now.toLocaleDateString(undefined, { weekday: "long" });
+  return `${date} | ${weekday}`;
+}
+
 /* ── Inline SVG icons (dashboard content only) ───────────────────────────── */
 function ClipboardIcon() {
   return (
@@ -304,7 +311,7 @@ export default function OfficerDashboardView() {
         </div>
         <div className="od-page-head__date">
           <CalendarIcon />
-          <span>May 15, 2025 &nbsp;|&nbsp; Thursday</span>
+          <span>{todayLabel()}</span>
         </div>
       </div>
 

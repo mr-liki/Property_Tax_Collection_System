@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
-import { ApiError } from "../lib/api";
+import { ApiError, apiAssetUrl } from "../lib/api";
 import { ROLE_LABELS, formatOfficerId } from "../lib/officerIdentity";
 import { OfficerAppShell } from "../components/OfficerAppShell";
 
@@ -11,6 +11,13 @@ function PencilIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+    </svg>
+  );
+}
+function SpinnerIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="od-spin" aria-hidden="true">
+      <path d="M21 12a9 9 0 1 1-9-9" />
     </svg>
   );
 }
@@ -260,18 +267,24 @@ function formatDate(iso: string | undefined): string {
   return d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
 }
 
-function errorDetail(error: unknown): string {
+function errorDetail(error: unknown, fallback = "Unable to change password. Please try again."): string {
   if (error instanceof ApiError) {
     const body = error.body as { detail?: unknown } | null;
     if (typeof body?.detail === "string") return body.detail;
   }
-  return error instanceof Error ? error.message : "Unable to change password. Please try again.";
+  return error instanceof Error ? error.message : fallback;
 }
 
 export function ProfileView() {
-  const { user, logout, changePassword } = useAuth();
+  const { user, logout, changePassword, updateAvatar, updateProfile } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
+
+  const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editProfileBusy, setEditProfileBusy] = useState(false);
+  const [editProfileError, setEditProfileError] = useState<string | null>(null);
+  const editNameInputRef = useRef<HTMLInputElement>(null);
 
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
@@ -283,6 +296,37 @@ export function ProfileView() {
   const [passwordBusy, setPasswordBusy] = useState(false);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const currentPasswordInputRef = useRef<HTMLInputElement>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [avatarVersion, setAvatarVersion] = useState(0);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+
+  const persistedPhotoUrl = user?.avatar_url
+    ? `${apiAssetUrl(user.avatar_url)}?v=${avatarVersion}`
+    : null;
+  const photoUrl = photoPreview ?? persistedPhotoUrl;
+
+  async function handlePhotoChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setPhotoError(null);
+    const previewUrl = URL.createObjectURL(file);
+    setPhotoPreview(previewUrl);
+    setPhotoBusy(true);
+    try {
+      await updateAvatar(file);
+      setAvatarVersion((v) => v + 1);
+    } catch (err) {
+      setPhotoError(err instanceof ApiError ? err.message : "Failed to upload photo. Please try again.");
+    } finally {
+      setPhotoBusy(false);
+      setPhotoPreview(null);
+      URL.revokeObjectURL(previewUrl);
+    }
+  }
 
   const initial = (user?.name ?? "?").trim().charAt(0).toUpperCase();
   const roleLabel = user ? (ROLE_LABELS[user.role] ?? user.role) : "…";
@@ -296,6 +340,58 @@ export function ProfileView() {
     setShowNew(false);
     setShowConfirm(false);
     setPasswordError(null);
+  }
+
+  function openEditProfileDialog() {
+    setEditName(user?.name ?? "");
+    setEditProfileError(null);
+    setEditProfileOpen(true);
+  }
+
+  function closeEditProfileDialog() {
+    if (editProfileBusy) return;
+    setEditProfileOpen(false);
+  }
+
+  useEffect(() => {
+    if (!editProfileOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.setTimeout(() => editNameInputRef.current?.focus(), 0);
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && !editProfileBusy) {
+        setEditProfileOpen(false);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editProfileOpen, editProfileBusy]);
+
+  async function submitEditProfile(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const name = editName.trim();
+    if (!name) {
+      setEditProfileError(t("profile.nameRequired"));
+      return;
+    }
+
+    setEditProfileBusy(true);
+    setEditProfileError(null);
+    try {
+      await updateProfile({ name });
+      setEditProfileOpen(false);
+    } catch (err) {
+      setEditProfileError(errorDetail(err, "Unable to update profile. Please try again."));
+    } finally {
+      setEditProfileBusy(false);
+    }
   }
 
   function openPasswordDialog() {
@@ -385,9 +481,14 @@ export function ProfileView() {
               <span>Monitor System</span>
             </Link>
           )}
-          <button type="button" className="od-profile-btn od-profile-btn--secondary">
+          <button
+            type="button"
+            className="od-profile-btn od-profile-btn--secondary"
+            onClick={openEditProfileDialog}
+            data-testid="open-edit-profile"
+          >
             <PencilIcon />
-            <span>Edit Profile</span>
+            <span>{t("profile.editProfile")}</span>
           </button>
           <button
             type="button"
@@ -404,8 +505,28 @@ export function ProfileView() {
       {/* Profile header card */}
       <section className="od-card od-profile-card">
         <div className="od-profile-card__avatar-block">
-          <span className="od-profile-avatar" aria-hidden="true">{initial}</span>
-          <button type="button" className="od-profile-avatar-btn">Update Photo</button>
+          <button
+            type="button"
+            className="od-profile-avatar-wrap"
+            onClick={() => photoInputRef.current?.click()}
+            disabled={photoBusy}
+            aria-label="Update profile photo"
+          >
+            <span className="od-profile-avatar" aria-hidden="true">
+              {photoUrl ? <img src={photoUrl} alt="" className="od-profile-avatar-img" /> : initial}
+            </span>
+            <span className="od-profile-avatar-edit" aria-hidden="true">
+              {photoBusy ? <SpinnerIcon /> : <PencilIcon />}
+            </span>
+          </button>
+          <input
+            ref={photoInputRef}
+            type="file"
+            accept="image/*"
+            className="od-profile-avatar-input"
+            onChange={handlePhotoChange}
+          />
+          {photoError && <p className="od-profile-avatar-error">{photoError}</p>}
         </div>
 
         <div className="od-profile-card__identity">
@@ -603,6 +724,73 @@ export function ProfileView() {
           <a href="#accessibility">Accessibility</a>
         </nav>
       </footer>
+
+      {editProfileOpen && (
+        <div
+          className="profile-password-modal__overlay"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeEditProfileDialog();
+          }}
+          data-testid="edit-profile-overlay"
+        >
+          <div
+            className="profile-password-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-profile-dialog-title"
+            aria-describedby="edit-profile-dialog-description"
+            data-testid="edit-profile-dialog"
+          >
+            <div className="profile-password-modal__header">
+              <div>
+                <h2 id="edit-profile-dialog-title">{t("profile.editProfile")}</h2>
+                <p id="edit-profile-dialog-description">{t("profile.editProfileDescription")}</p>
+              </div>
+              <button
+                type="button"
+                className="profile-password-modal__close"
+                onClick={closeEditProfileDialog}
+                aria-label={t("profile.closeEditProfile")}
+                disabled={editProfileBusy}
+              >
+                <CloseIcon />
+              </button>
+            </div>
+
+            <form className="profile-password-form profile-password-form--modal" onSubmit={submitEditProfile} data-testid="edit-profile-form">
+              <div className="profile-password-modal__body">
+                <label className="profile-password-form__field" htmlFor="edit-profile-name">
+                  <span>{t("profile.fullName")}</span>
+                  <div className="profile-password-form__input-wrap">
+                    <input
+                      ref={editNameInputRef}
+                      id="edit-profile-name"
+                      data-testid="edit-profile-name"
+                      type="text"
+                      value={editName}
+                      onChange={(event) => setEditName(event.target.value)}
+                      disabled={editProfileBusy}
+                      maxLength={255}
+                    />
+                  </div>
+                </label>
+
+                {editProfileError && <div className="profile-password-form__error" role="alert" data-testid="edit-profile-error">{editProfileError}</div>}
+              </div>
+
+              <div className="profile-password-modal__footer">
+                <button type="button" className="profile-password-modal__cancel" onClick={closeEditProfileDialog} disabled={editProfileBusy}>
+                  {t("profile.cancel")}
+                </button>
+                <button type="submit" className="profile-password-form__submit" disabled={editProfileBusy} data-testid="edit-profile-submit">
+                  {editProfileBusy ? t("profile.savingChanges") : t("profile.saveChanges")}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {passwordDialogOpen && (
         <div

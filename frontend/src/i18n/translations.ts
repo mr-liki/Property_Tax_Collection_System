@@ -128,6 +128,13 @@ export const STRINGS: Dict = {
   "profile.changingPassword": { en: "Changing Password...", kn: "ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಗುತ್ತಿದೆ..." },
   "profile.cancel": { en: "Cancel", kn: "ರದ್ದುಮಾಡಿ" },
   "profile.closeDialog": { en: "Close change password", kn: "ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾವಣೆ ಮುಚ್ಚಿ" },
+  "profile.editProfile": { en: "Edit Profile", kn: "ಪ್ರೊಫೈಲ್ ಸಂಪಾದಿಸಿ" },
+  "profile.editProfileDescription": { en: "Update your name as it appears across the portal.", kn: "ಪೋರ್ಟಲ್‌ನಾದ್ಯಂತ ಕಾಣಿಸುವ ನಿಮ್ಮ ಹೆಸರನ್ನು ನವೀಕರಿಸಿ." },
+  "profile.fullName": { en: "Full Name", kn: "ಪೂರ್ಣ ಹೆಸರು" },
+  "profile.nameRequired": { en: "Enter your full name.", kn: "ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರನ್ನು ನಮೂದಿಸಿ." },
+  "profile.saveChanges": { en: "Save Changes", kn: "ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಿ" },
+  "profile.savingChanges": { en: "Saving...", kn: "ಉಳಿಸಲಾಗುತ್ತಿದೆ..." },
+  "profile.closeEditProfile": { en: "Close edit profile", kn: "ಪ್ರೊಫೈಲ್ ಸಂಪಾದನೆ ಮುಚ್ಚಿ" },
   "common.backToProfile": { en: "Back to Profile", kn: "ಪ್ರೊಫೈಲ್‌ಗೆ ಹಿಂತಿರುಗಿ" },
   "common.monitorSystem": { en: "Monitor System", kn: "ಮಾನಿಟರ್ ಸಿಸ್ಟಮ್" },
 

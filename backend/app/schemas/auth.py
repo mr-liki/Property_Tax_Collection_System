@@ -9,6 +9,10 @@ from app.schemas.user import UserPublic
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=1, max_length=256)
+    # "Remember me" — keeps the refresh session cookie beyond the browser
+    # session so the user isn't dropped back to /login on next visit.
+    # Never used to persist the password itself.
+    remember: bool = False
     # Client viewport size (window.screen.width/height), best-effort — used
     # only to show device details in Admin -> Users & Activity.
     screen_width: int | None = Field(default=None, ge=0, le=32767)
@@ -29,6 +33,10 @@ class ChangePasswordRequest(BaseModel):
 class ChangePasswordResponse(BaseModel):
     ok: bool = True
     message: str
+
+
+class UpdateProfileRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
 
 
 class TokenResponse(BaseModel):
