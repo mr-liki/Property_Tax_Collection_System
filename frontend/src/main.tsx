@@ -5,6 +5,7 @@ import "./index.css";
 import "./mobile.css";
 import "./welcome.css";
 import "./officer-welcome.css";
+import "./officer-dashboard.css";
 import "./public-portal.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(

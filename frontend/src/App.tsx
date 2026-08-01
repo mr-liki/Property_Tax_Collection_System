@@ -1,7 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { AuthProvider } from "./context/AuthContext";
-import { ThemeProvider } from "./context/ThemeContext";
 import { LanguageProvider } from "./context/LanguageContext";
 import { PublicAuthProvider } from "./context/PublicAuthContext";
 import { UploadTransferProvider } from "./context/UploadTransferContext";
@@ -22,6 +21,7 @@ import { ActivityView } from "./pages/ActivityView";
 // The Welcome page (and its Three.js scene) is route-level lazy-loaded so the
 // authenticated application bundle never pays for it.
 const OfficerWelcomeView = lazy(() => import("./pages/OfficerWelcomeView"));
+const OfficerDashboardView = lazy(() => import("./pages/OfficerDashboardView"));
 const CreateAccountView = lazy(() => import("./pages/CreateAccount"));
 const PublicLogin = lazy(() => import("./pages/PublicLogin"));
 const PublicDashboard = lazy(() => import("./pages/PublicDashboard"));
@@ -31,7 +31,6 @@ const OfficerPublicComplaintView = lazy(() => import("./pages/OfficerPublicCompl
 
 export default function App() {
   return (
-    <ThemeProvider>
       <LanguageProvider>
         <AuthProvider>
           <UploadTransferProvider>
@@ -55,6 +54,24 @@ export default function App() {
               }
             />
             <Route path="/login" element={<LoginPage />} />
+            <Route
+              path="/dashboard"
+              element={
+                <AuthShield>
+                  <Suspense fallback={null}>
+                    <OfficerDashboardView />
+                  </Suspense>
+                </AuthShield>
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <AuthShield>
+                  <ProfileView />
+                </AuthShield>
+              }
+            />
             <Route
               path="/create-account"
               element={
@@ -124,7 +141,6 @@ export default function App() {
               <Route path="/tasks" element={<TasksView />} />
               <Route path="/activity" element={<ActivityView />} />
               <Route path="/grievance" element={<GrievanceView />} />
-              <Route path="/profile" element={<ProfileView />} />
               <Route path="/admin/system" element={<AdminSystemView />} />
               <Route
                 path="/public-complaints/:complaintId"
@@ -143,6 +159,5 @@ export default function App() {
           </UploadTransferProvider>
         </AuthProvider>
       </LanguageProvider>
-    </ThemeProvider>
   );
 }

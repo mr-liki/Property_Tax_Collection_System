@@ -533,7 +533,7 @@ export function DatasetsView() {
                         background:
                           storage.used_percent >= 85
                             ? "linear-gradient(90deg,#f59e0b,#ef4444)"
-                            : "linear-gradient(90deg,#22c55e,#14b8a6,#3b82f6,#8b5cf6,#ef4444)",
+                            : "linear-gradient(90deg,#22c55e,#059669,#3b82f6,#8b5cf6,#ef4444)",
                       }}
                     />
                   </div>

@@ -1,897 +1,1168 @@
-/* =========================================================================
+/* ==========================================================================
    Property Tax Collection System — Officer Portal Welcome Page
-   Color System: Deep Navy (#0F172A) 60%, Civic Emerald (#059669) 10%, 
-   Neutral backgrounds 30%
-   ========================================================================= */
+   Compact Desktop-First Layout matching approved reference
+   Color: Deep Navy (#0F172A) 60% | Civic Emerald (#059669) 10% | Neutral 30%
+   ========================================================================== */
 
 :root {
-  --officer-navy: #0F172A;
-  --officer-navy-light: rgba(15, 23, 42, 0.06);
-  --officer-emerald: #059669;
-  --officer-emerald-hover: #047857;
-  --officer-emerald-pale: #ECFDF5;
-  --officer-slate-50: #F1F5F9;
-  --officer-slate-300: #CBD5E1;
-  --officer-slate-400: #94A3B8;
-  --officer-slate-600: #475569;
-  --officer-slate-700: #334155;
-  --officer-slate-900: #0F172A;
-  --officer-border: #E2E8F0;
-  --officer-white: #FFFFFF;
-  --officer-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-  --officer-shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.1);
+  --ow-navy:          #0F172A;
+  --ow-navy-mid:      #1E293B;
+  --ow-emerald:       #059669;
+  --ow-emerald-hover: #047857;
+  --ow-emerald-pale:  #ECFDF5;
+  --ow-canvas:        #F1F5F9;
+  --ow-white:         #FFFFFF;
+  --ow-border:        #E2E8F0;
+  --ow-text-main:     #334155;
+  --ow-text-secondary:#64748B;
+  --ow-shadow-card:   0 2px 12px rgba(15,23,42,0.08), 0 1px 3px rgba(15,23,42,0.06);
+  --ow-shadow-hero:   0 8px 32px rgba(15,23,42,0.10);
+  --ow-max-w:         1520px;
+  --ow-px:            clamp(20px, 3.5vw, 56px);
 }
 
-/* Base styling */
-.officer-welcome-page {
+/* ── BASE ─────────────────────────────────────────────────────────────── */
+.ow-page {
   min-height: 100vh;
-  background: var(--officer-white);
-  color: var(--officer-slate-700);
+  background: var(--ow-canvas);
+  color: var(--ow-text-main);
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-body.officer-welcome-scroll {
+body.ow-scroll {
   overflow-y: auto;
   overflow-x: hidden;
 }
 
-/* Skip link for accessibility */
-.officer-welcome-skip {
+.ow-skip {
   position: fixed;
-  top: 8px;
-  left: 8px;
+  top: 8px; left: 8px;
   z-index: 9999;
   transform: translateY(-200%);
-  background: var(--officer-emerald);
-  color: var(--officer-white);
-  padding: 10px 16px;
-  border-radius: 8px;
+  background: var(--ow-emerald);
+  color: var(--ow-white);
+  padding: 8px 14px;
+  border-radius: 6px;
   text-decoration: none;
   font-weight: 600;
-  transition: transform 0.2s ease;
+  font-size: 13px;
+  transition: transform 0.15s ease;
 }
+.ow-skip:focus { transform: translateY(0); outline: 3px solid var(--ow-navy); outline-offset: 2px; }
 
-.officer-welcome-skip:focus {
-  transform: translateY(0);
-  outline: 3px solid var(--officer-navy);
-  outline-offset: 2px;
-}
-
-/* ========================================================================
-   HEADER
-   ======================================================================== */
-
-.officer-header {
+/* ── HEADER ───────────────────────────────────────────────────────────── */
+.ow-header {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: var(--officer-navy);
-  color: var(--officer-white);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  background: var(--ow-navy);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
 }
 
-.officer-header__inner {
-  max-width: 1540px;
+.ow-header__inner {
+  max-width: var(--ow-max-w);
   margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 32px;
-  gap: 32px;
-}
-
-.officer-header__left {
+  padding: 0 var(--ow-px);
+  height: 68px;
   display: flex;
   align-items: center;
   gap: 24px;
 }
 
-.officer-header__brand {
+/* Brand left */
+.ow-brand {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 13px;
+  flex-shrink: 0;
 }
 
-.officer-header__emblem {
-  width: 48px;
-  height: 48px;
+.ow-brand__emblem {
+  width: 46px;
+  height: 46px;
   object-fit: contain;
   flex-shrink: 0;
 }
 
-.officer-header__brand-text {
+.ow-brand__text {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 1px;
 }
 
-.officer-header__title {
-  font-size: 16px;
+.ow-brand__name {
+  font-size: 15px;
   font-weight: 700;
+  color: #FFFFFF;
   line-height: 1.2;
-  color: var(--officer-white);
+  white-space: nowrap;
 }
 
-.officer-header__subtitle {
-  font-size: 13px;
+.ow-brand__portal {
+  font-size: 12px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255,255,255,0.82);
+  line-height: 1.2;
 }
 
-.officer-header__badge {
+.ow-brand__official {
   font-size: 10px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.65);
-  letter-spacing: 0.02em;
+  font-weight: 400;
+  color: rgba(255,255,255,0.55);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
-.officer-header__nav {
+/* Center nav */
+.ow-nav {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 2px;
+  flex: 1;
+  justify-content: center;
 }
 
-.officer-nav-link {
-  padding: 8px 16px;
-  font-size: 14px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.85);
-  text-decoration: none;
-  border-radius: 6px;
-  transition: all 0.2s ease;
+.ow-nav__link {
   position: relative;
+  padding: 6px 14px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.80);
+  text-decoration: none;
+  border-radius: 5px;
+  transition: color 0.15s, background 0.15s;
+  white-space: nowrap;
 }
 
-.officer-nav-link:hover {
-  color: var(--officer-white);
-  background: var(--officer-navy-light);
+.ow-nav__link:hover {
+  color: #FFFFFF;
+  background: rgba(255,255,255,0.07);
 }
 
-.officer-nav-link--active {
-  color: var(--officer-white);
+.ow-nav__link--active {
+  color: #FFFFFF;
+  font-weight: 600;
 }
 
-.officer-nav-link--active::after {
+.ow-nav__link--active::after {
   content: '';
   position: absolute;
-  bottom: 0;
-  left: 16px;
-  right: 16px;
-  height: 3px;
-  background: var(--officer-emerald);
+  bottom: -1px;
+  left: 12px;
+  right: 12px;
+  height: 2.5px;
+  background: var(--ow-emerald);
   border-radius: 2px 2px 0 0;
 }
 
-.officer-header__right {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.officer-login-btn {
+/* Login button */
+.ow-login-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  background: var(--officer-emerald);
-  color: var(--officer-white);
-  border-radius: 8px;
+  gap: 7px;
+  padding: 9px 18px;
+  background: var(--ow-emerald);
+  color: #FFFFFF;
+  border-radius: 7px;
   text-decoration: none;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
-  transition: all 0.2s ease;
   border: none;
   cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
 }
 
-.officer-login-btn svg {
-  width: 18px;
-  height: 18px;
-}
+.ow-login-btn svg { width: 16px; height: 16px; }
 
-.officer-login-btn:hover {
-  background: var(--officer-emerald-hover);
+.ow-login-btn:hover {
+  background: var(--ow-emerald-hover);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+  box-shadow: 0 4px 12px rgba(5,150,105,0.3);
 }
 
-.officer-login-btn:focus-visible {
-  outline: 3px solid rgba(5, 150, 105, 0.4);
+.ow-login-btn:focus-visible {
+  outline: 3px solid rgba(5,150,105,0.4);
   outline-offset: 2px;
 }
 
-.officer-mobile-menu-btn {
+/* Mobile menu button */
+.ow-menu-btn {
   display: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px;
+  color: #FFFFFF;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.ow-menu-btn svg { width: 22px; height: 22px; }
+.ow-menu-btn:hover { background: rgba(255,255,255,0.08); }
+
+/* Mobile dropdown */
+.ow-mobile-menu {
+  display: none;
+  flex-direction: column;
+  padding: 12px 16px 16px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+.ow-mobile-menu__link {
+  padding: 10px 14px;
+  color: rgba(255,255,255,0.82);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 6px;
+  transition: all 0.15s;
+}
+.ow-mobile-menu__link:hover,
+.ow-mobile-menu__link--active { background: rgba(255,255,255,0.09); color: #FFFFFF; }
+.ow-mobile-menu__login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 11px;
+  background: var(--ow-emerald);
+  color: #FFFFFF;
+  border-radius: 7px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ow-mobile-menu__login svg { width: 16px; height: 16px; }
+
+/* ── HERO ─────────────────────────────────────────────────────────────── */
+.ow-hero {
+  background: var(--ow-canvas);
+  padding: 0;
+  margin-top: -4px;
+}
+
+.ow-hero__inner {
+  max-width: var(--ow-max-w);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 46% 54%;
+  gap: 40px;
+  /* stretch (not center) so the visual column fills the row's full height —
+     the row height is driven by the text column, and the illustration is
+     then expanded edge-to-edge inside it via object-fit: cover below. */
+  align-items: stretch;
+  padding: 0 var(--ow-px);
+}
+
+/* Hero left content */
+.ow-hero__content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 36px 0 28px 0;
+}
+
+.ow-hero__trust {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 13px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  color: var(--ow-emerald);
+  font-size: 12px;
+  font-weight: 600;
+  width: fit-content;
+}
+.ow-hero__trust svg { width: 14px; height: 14px; }
+
+.ow-hero__heading {
+  font-size: clamp(2.1rem, 3vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.08;
+  color: var(--ow-navy);
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+
+.ow-hero__para {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ow-text-secondary);
+  margin: 0;
+  max-width: 500px;
+}
+
+.ow-hero__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+/* Buttons */
+.ow-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 8px;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+  white-space: nowrap;
+}
+.ow-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+.ow-btn--primary {
+  background: var(--ow-emerald);
+  color: #FFFFFF;
+  border-color: var(--ow-emerald);
+  box-shadow: 0 3px 10px rgba(5,150,105,0.22);
+}
+.ow-btn--primary:hover {
+  background: var(--ow-emerald-hover);
+  border-color: var(--ow-emerald-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(5,150,105,0.28);
+}
+
+.ow-btn--secondary {
+  background: var(--ow-white);
+  color: var(--ow-navy);
+  border-color: var(--ow-border);
+}
+.ow-btn--secondary:hover {
+  border-color: var(--ow-emerald);
+  background: var(--ow-emerald-pale);
+  color: var(--ow-emerald);
+}
+
+.ow-btn:focus-visible {
+  outline: 3px solid rgba(5,150,105,0.35);
+  outline-offset: 2px;
+}
+
+/* Hero right illustration — full-bleed: flush against the sticky header
+   above and the module cards below, no whitespace on any edge. */
+.ow-hero__visual {
+  display: block;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ow-hero__illustration {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  /* Soften the cover-crop edges so the artwork fades into the page canvas
+     instead of showing a hard rectangular seam on the left/right. */
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+}
+
+/* ── MAIN CONTENT GRID (Modules + Benefits + Announcements) ───────────── */
+.ow-main {
+  padding: 0 var(--ow-px) 28px;
+  max-width: var(--ow-max-w);
+  margin: 0 auto;
+}
+
+/* Two-column card row */
+.ow-cards-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+/* Shared card shell */
+.ow-card {
+  background: var(--ow-white);
+  border: 1px solid var(--ow-border);
+  border-radius: 14px;
+  box-shadow: var(--ow-shadow-card);
+  overflow: hidden;
+}
+
+.ow-card__head {
+  position: relative;
+  padding: 16px 20px 14px 24px;
+  border-bottom: 1px solid var(--ow-border);
+}
+
+.ow-card__head::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: var(--ow-emerald);
+  border-radius: 0 2px 2px 0;
+}
+
+.ow-card__title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ow-navy);
+  margin: 0;
+}
+
+.ow-card__body {
+  padding: 8px 12px;
+}
+
+/* ── OFFICER MODULES ROWS ─────────────────────────────────────────────── */
+.ow-module {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 10px;
+  border-radius: 9px;
+  text-decoration: none;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+  border: 1px solid transparent;
+}
+
+.ow-module + .ow-module {
+  border-top: 1px solid var(--ow-border);
+  border-radius: 0;
+  margin-top: 0;
+  padding-top: 11px;
+}
+
+.ow-module:first-child { border-radius: 9px 9px 0 0; }
+.ow-module:last-child  { border-radius: 0 0 9px 9px; }
+
+.ow-module:hover {
+  background: var(--ow-emerald-pale);
+  border-color: var(--ow-emerald) !important;
+  transform: translateX(3px);
+  border-radius: 9px;
+}
+
+.ow-module:focus-visible {
+  outline: 3px solid rgba(5,150,105,0.35);
+  outline-offset: 1px;
+  border-radius: 9px;
+}
+
+.ow-module__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  background: var(--ow-emerald-pale);
+  border-radius: 9px;
+  color: var(--ow-emerald);
+  flex-shrink: 0;
+}
+.ow-module__icon svg { width: 22px; height: 22px; }
+
+.ow-module__text { flex: 1; min-width: 0; }
+
+.ow-module__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ow-navy);
+  margin: 0 0 3px;
+  line-height: 1.3;
+}
+
+.ow-module__desc {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ow-text-secondary);
+  margin: 0;
+}
+
+.ow-module__arrow {
+  color: #CBD5E1;
+  flex-shrink: 0;
+  transition: color 0.15s, transform 0.15s;
+}
+.ow-module__arrow svg { width: 16px; height: 16px; }
+.ow-module:hover .ow-module__arrow {
+  color: var(--ow-emerald);
+  transform: translateX(3px);
+}
+
+/* ── BENEFITS 2×2 GRID ────────────────────────────────────────────────── */
+.ow-benefits {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100%;
+}
+
+.ow-benefit {
+  padding: 18px 16px;
+  border-bottom: 1px solid var(--ow-border);
+  border-right: 1px solid var(--ow-border);
+}
+
+.ow-benefit:nth-child(2n) { border-right: none; }
+.ow-benefit:nth-last-child(-n+2) { border-bottom: none; }
+
+.ow-benefit__icon {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 40px;
   height: 40px;
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--ow-emerald-pale);
   border-radius: 8px;
-  color: var(--officer-white);
-  cursor: pointer;
-  transition: all 0.2s ease;
+  color: var(--ow-emerald);
+  margin-bottom: 10px;
 }
+.ow-benefit__icon svg { width: 20px; height: 20px; }
 
-.officer-mobile-menu-btn svg {
-  width: 24px;
-  height: 24px;
-}
-
-.officer-mobile-menu-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.officer-mobile-menu {
-  display: none;
-  flex-direction: column;
-  padding: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.officer-mobile-link {
-  padding: 12px 16px;
-  color: rgba(255, 255, 255, 0.85);
-  text-decoration: none;
-  font-size: 14px;
-  font-weight: 500;
-  border-radius: 6px;
-  transition: all 0.2s ease;
-}
-
-.officer-mobile-link:hover,
-.officer-mobile-link--active {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--officer-white);
-}
-
-.officer-mobile-login {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 8px;
-  padding: 12px;
-  background: var(--officer-emerald);
-  color: var(--officer-white);
-  border-radius: 8px;
-  text-decoration: none;
-  font-size: 14px;
+.ow-benefit__title {
+  font-size: 13.5px;
   font-weight: 600;
+  color: var(--ow-navy);
+  margin: 0 0 5px;
+  line-height: 1.3;
 }
 
-.officer-mobile-login svg {
-  width: 18px;
-  height: 18px;
+.ow-benefit__desc {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ow-text-secondary);
+  margin: 0;
 }
 
-/* ========================================================================
-   HERO SECTION
-   ======================================================================== */
-
-.officer-hero {
-  padding: 80px 32px;
-  background: linear-gradient(135deg, var(--officer-slate-50) 0%, var(--officer-white) 100%);
+/* ── ANNOUNCEMENTS STRIP ──────────────────────────────────────────────── */
+.ow-announce-card {
+  background: var(--ow-white);
+  border: 1px solid var(--ow-border);
+  border-radius: 14px;
+  box-shadow: var(--ow-shadow-card);
+  overflow: hidden;
 }
 
-.officer-hero__container {
-  max-width: 1440px;
-  margin: 0 auto;
+.ow-announce__head {
+  position: relative;
+  padding: 14px 20px 12px 24px;
+  border-bottom: 1px solid var(--ow-border);
+}
+
+.ow-announce__head::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: var(--ow-emerald);
+  border-radius: 0 2px 2px 0;
+}
+
+.ow-announce__title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ow-navy);
+  margin: 0;
+}
+
+.ow-announce__grid {
   display: grid;
-  grid-template-columns: 46% 54%;
-  gap: 64px;
-  align-items: center;
+  grid-template-columns: repeat(4, 1fr);
 }
 
-.officer-hero__content {
+.ow-announce__item {
+  padding: 16px 16px 16px 18px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  position: relative;
 }
 
-.officer-hero__trust-label {
+.ow-announce__item + .ow-announce__item::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 16px; bottom: 16px;
+  width: 1px;
+  background: var(--ow-border);
+}
+
+.ow-announce__icon {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  background: var(--officer-emerald-pale);
-  border: 1px solid var(--officer-emerald);
-  border-radius: 999px;
-  color: var(--officer-emerald);
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: var(--ow-emerald-pale);
+  border-radius: 50%;
+  color: var(--ow-emerald);
+  flex-shrink: 0;
+}
+.ow-announce__icon svg { width: 22px; height: 22px; }
+
+.ow-announce__item-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ow-navy);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.ow-announce__item-desc {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ow-text-secondary);
+  margin: 0;
+}
+
+.ow-announce__arrow {
+  color: #CBD5E1;
+  margin-top: 2px;
+}
+.ow-announce__arrow svg { width: 15px; height: 15px; }
+
+/* ── FOOTER ───────────────────────────────────────────────────────────── */
+.ow-footer {
+  background: var(--ow-navy);
+  padding: 22px var(--ow-px);
+}
+
+.ow-footer__inner {
+  max-width: var(--ow-max-w);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.ow-footer__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ow-footer__emblem {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.ow-footer__brand-text { display: flex; flex-direction: column; gap: 3px; }
+
+.ow-footer__name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.ow-footer__portal {
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+}
+
+.ow-footer__nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.ow-footer__nav a {
+  color: rgba(255,255,255,0.75);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 0.15s;
+}
+.ow-footer__nav a:hover { color: #FFFFFF; text-decoration: underline; }
+
+.ow-footer__security {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ow-emerald);
   font-size: 13px;
   font-weight: 600;
-  width: fit-content;
+}
+.ow-footer__security svg { width: 17px; height: 17px; }
+
+.ow-footer__copy {
+  max-width: var(--ow-max-w);
+  margin: 14px auto 0;
+  text-align: center;
+  font-size: 12px;
+  color: rgba(255,255,255,0.45);
 }
 
-.officer-hero__trust-label svg {
-  width: 16px;
-  height: 16px;
+/* ── LOGIN PAGE ───────────────────────────────────────────────────────── */
+.ow-login-hero {
+  background: var(--ow-canvas);
 }
 
-.officer-hero__heading {
-  font-size: clamp(38px, 5vw, 56px);
+.ow-login-hero__inner {
+  max-width: var(--ow-max-w);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 44px;
+  /* stretch so the illustration column can grow all the way down to match
+     the sign-in card's height — its bottom edge then lands flush against
+     the footer with no gap. */
+  align-items: stretch;
+  padding: 40px var(--ow-px) 0;
+}
+
+.ow-login-hero__content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ow-login-hero__heading {
+  font-size: clamp(2rem, 3vw, 2.75rem);
   font-weight: 800;
   line-height: 1.1;
-  color: var(--officer-navy);
+  color: var(--ow-navy);
   letter-spacing: -0.02em;
   margin: 0;
 }
 
-.officer-hero__text {
-  font-size: 18px;
-  line-height: 1.7;
-  color: var(--officer-slate-600);
+.ow-login-hero__para {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ow-text-secondary);
   margin: 0;
-  max-width: 540px;
+  max-width: 560px;
 }
 
-.officer-hero__actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
+.ow-login-features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
   margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ow-border);
 }
 
-.officer-btn {
+.ow-login-feature__icon {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 14px 28px;
-  border-radius: 10px;
-  font-size: 16px;
-  font-weight: 600;
-  text-decoration: none;
-  border: none;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-family: inherit;
-}
-
-.officer-btn svg {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-}
-
-.officer-btn--primary {
-  background: var(--officer-emerald);
-  color: var(--officer-white);
-  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
-}
-
-.officer-btn--primary:hover {
-  background: var(--officer-emerald-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(5, 150, 105, 0.3);
-}
-
-.officer-btn--secondary {
-  background: var(--officer-white);
-  color: var(--officer-navy);
-  border: 2px solid var(--officer-border);
-}
-
-.officer-btn--secondary:hover {
-  border-color: var(--officer-emerald);
-  background: var(--officer-emerald-pale);
-  color: var(--officer-emerald);
-}
-
-.officer-btn:focus-visible {
-  outline: 3px solid rgba(5, 150, 105, 0.4);
-  outline-offset: 2px;
-}
-
-.officer-hero__visual {
-  display: flex;
-  align-items: center;
   justify-content: center;
-  padding: 24px;
+  width: 40px;
+  height: 40px;
+  background: var(--ow-emerald-pale);
+  border-radius: 10px;
+  color: var(--ow-emerald);
+  margin-bottom: 10px;
 }
+.ow-login-feature__icon svg { width: 20px; height: 20px; }
 
-.officer-hero__illustration {
-  width: 100%;
-  height: auto;
-  max-width: 600px;
-  border-radius: 16px;
-  box-shadow: var(--officer-shadow-lg);
-}
-
-/* ========================================================================
-   SERVICES SECTION (Modules + Benefits)
-   ======================================================================== */
-
-.officer-services {
-  padding: 80px 32px;
-  background: var(--officer-white);
-}
-
-.officer-services__container {
-  max-width: 1440px;
-  margin: 0 auto;
-}
-
-.officer-services__grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 32px;
-}
-
-.officer-panel {
-  background: var(--officer-white);
-  border: 1px solid var(--officer-border);
-  border-radius: 20px;
-  box-shadow: var(--officer-shadow);
-  overflow: hidden;
-}
-
-.officer-panel__header {
-  position: relative;
-  padding: 24px 28px;
-  border-bottom: 1px solid var(--officer-border);
-}
-
-.officer-panel__accent {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 5px;
-  background: var(--officer-emerald);
-}
-
-.officer-panel__title {
-  font-size: 24px;
+.ow-login-feature__title {
+  font-size: 14px;
   font-weight: 700;
-  color: var(--officer-navy);
-  margin: 0;
-  padding-left: 16px;
+  color: var(--ow-navy);
+  margin: 0 0 4px;
+  line-height: 1.3;
 }
 
-.officer-panel__body {
-  padding: 16px;
-}
-
-/* Officer Modules */
-.officer-module-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 20px;
-  border-radius: 12px;
-  text-decoration: none;
-  transition: all 0.2s ease;
-  border: 1px solid transparent;
-}
-
-.officer-module-row:hover {
-  background: var(--officer-emerald-pale);
-  border-color: var(--officer-emerald);
-  transform: translateX(4px);
-}
-
-.officer-module-row:focus-visible {
-  outline: 3px solid rgba(5, 150, 105, 0.4);
-  outline-offset: 2px;
-}
-
-.officer-module-row__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  background: var(--officer-emerald-pale);
-  border-radius: 12px;
-  color: var(--officer-emerald);
-  flex-shrink: 0;
-}
-
-.officer-module-row__icon svg {
-  width: 28px;
-  height: 28px;
-}
-
-.officer-module-row__content {
-  flex: 1;
-  min-width: 0;
-}
-
-.officer-module-row__title {
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--officer-navy);
-  margin: 0 0 6px 0;
-}
-
-.officer-module-row__description {
-  font-size: 14px;
+.ow-login-feature__desc {
+  font-size: 12.5px;
   line-height: 1.5;
-  color: var(--officer-slate-600);
+  color: var(--ow-text-secondary);
   margin: 0;
 }
 
-.officer-module-row__arrow {
-  color: var(--officer-slate-400);
-  transition: all 0.2s ease;
-}
-
-.officer-module-row__arrow svg {
-  width: 20px;
-  height: 20px;
-}
-
-.officer-module-row:hover .officer-module-row__arrow {
-  color: var(--officer-emerald);
-  transform: translateX(4px);
-}
-
-/* Portal Benefits */
-.officer-benefits-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1px;
-  background: var(--officer-border);
-  border-radius: 12px;
+/* Fills whatever vertical space is left in the column after the heading,
+   paragraph and feature grid — expanding the illustration so its bottom
+   touches the footer while its top stays close to the text above it. */
+.ow-login-hero__visual {
+  flex: 1 1 auto;
+  min-height: 180px;
   overflow: hidden;
+  display: flex;
+  /* Bleed a little wider than the text/feature column above it. */
+  margin-left: -28px;
+  margin-right: -28px;
 }
 
-.officer-benefit {
-  padding: 24px;
-  background: var(--officer-white);
+.ow-login-hero__visual img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  /* Blend the top/left/right edges into the page canvas; the bottom stays
+     sharp so it reads as flush against the footer. */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 10%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 10%, #000 100%);
+  mask-composite: intersect;
 }
 
-.officer-benefit__icon {
-  display: inline-flex;
+/* Sign-in card */
+.ow-login-card {
+  background: var(--ow-white);
+  border: 1px solid var(--ow-border);
+  border-radius: 16px;
+  box-shadow: var(--ow-shadow-hero);
+  padding: 32px 34px 28px;
+  /* Lift the card off the footer — the illustration column still stretches
+     all the way down to touch it (see .ow-login-hero__visual). */
+  margin-bottom: 32px;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  background: var(--officer-emerald-pale);
-  border-radius: 10px;
-  color: var(--officer-emerald);
-  margin-bottom: 16px;
-}
-
-.officer-benefit__icon svg {
-  width: 24px;
-  height: 24px;
-}
-
-.officer-benefit__title {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--officer-navy);
-  margin: 0 0 8px 0;
-}
-
-.officer-benefit__description {
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--officer-slate-600);
-  margin: 0;
-}
-
-/* ========================================================================
-   ANNOUNCEMENTS SECTION
-   ======================================================================== */
-
-.officer-announcements {
-  padding: 0 32px 80px 32px;
-  background: var(--officer-white);
-}
-
-.officer-announcements__container {
-  max-width: 1440px;
-  margin: 0 auto;
-}
-
-.officer-announcements-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1px;
-  background: var(--officer-border);
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-.officer-announcement {
-  position: relative;
-  padding: 28px;
-  background: var(--officer-white);
   text-align: center;
 }
 
-.officer-announcement__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.ow-login-card__icon {
   width: 56px;
   height: 56px;
-  background: var(--officer-emerald-pale);
-  border-radius: 12px;
-  color: var(--officer-emerald);
-  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: var(--ow-emerald-pale);
+  color: var(--ow-emerald);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.ow-login-card__icon svg { width: 26px; height: 26px; }
+
+.ow-login-card__title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ow-navy);
+  margin: 0 0 4px;
 }
 
-.officer-announcement__icon svg {
+.ow-login-card__subtitle {
+  font-size: 13.5px;
+  color: var(--ow-text-secondary);
+  margin: 0 0 22px;
+}
+
+.ow-login-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: left;
+}
+
+.ow-login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ow-login-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ow-navy);
+}
+
+.ow-login-input-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ow-login-input-shell__icon {
+  position: absolute;
+  left: 12px;
+  display: flex;
+  color: #94A3B8;
+  pointer-events: none;
+}
+.ow-login-input-shell__icon svg { width: 17px; height: 17px; }
+
+.ow-login-input {
+  width: 100%;
+  padding: 11px 14px 11px 38px;
+  border: 1.5px solid var(--ow-border);
+  border-radius: 9px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--ow-navy);
+  background: var(--ow-white);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  appearance: none;
+}
+.ow-login-input::placeholder { color: #94A3B8; }
+.ow-login-input:focus {
+  outline: none;
+  border-color: var(--ow-emerald);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+}
+.ow-login-input--error { border-color: #DC2626; }
+.ow-login-input--success { border-color: var(--ow-emerald); }
+
+.ow-login-select { padding-right: 34px; cursor: pointer; }
+.ow-login-select-caret {
+  position: absolute;
+  right: 12px;
+  color: #94A3B8;
+  display: flex;
+  pointer-events: none;
+}
+.ow-login-select-caret svg { width: 16px; height: 16px; }
+
+.ow-login-eye-btn {
+  position: absolute;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 28px;
   height: 28px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #94A3B8;
+  border-radius: 6px;
 }
+.ow-login-eye-btn:hover { color: var(--ow-navy); background: var(--ow-canvas); }
+.ow-login-eye-btn svg { width: 18px; height: 18px; }
 
-.officer-announcement__title {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--officer-navy);
-  margin: 0 0 8px 0;
-}
-
-.officer-announcement__description {
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--officer-slate-600);
-  margin: 0;
-}
-
-/* ========================================================================
-   FOOTER
-   ======================================================================== */
-
-.officer-footer {
-  background: var(--officer-navy);
-  color: rgba(255, 255, 255, 0.85);
-  padding: 48px 32px 24px;
-}
-
-.officer-footer__container {
-  max-width: 1440px;
-  margin: 0 auto;
-}
-
-.officer-footer__top {
+.ow-login-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 32px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  gap: 32px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
-.officer-footer__brand {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.officer-footer__emblem {
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-}
-
-.officer-footer__brand-text {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.officer-footer__title {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--officer-white);
-}
-
-.officer-footer__subtitle {
-  font-size: 13px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.officer-footer__nav {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  flex-wrap: wrap;
-}
-
-.officer-footer__nav a {
-  color: rgba(255, 255, 255, 0.85);
-  text-decoration: none;
-  font-size: 14px;
-  font-weight: 500;
-  transition: color 0.2s ease;
-}
-
-.officer-footer__nav a:hover {
-  color: var(--officer-white);
-  text-decoration: underline;
-}
-
-.officer-footer__security {
+.ow-login-remember {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--officer-emerald);
-  font-weight: 600;
-  font-size: 14px;
-}
-
-.officer-footer__security svg {
-  width: 20px;
-  height: 20px;
-}
-
-.officer-footer__bottom {
-  padding-top: 24px;
-  text-align: center;
-}
-
-.officer-footer__bottom p {
-  margin: 0;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--ow-text-main);
+  cursor: pointer;
+  user-select: none;
+}
+.ow-login-remember input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.ow-login-remember__box {
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+  border: 1.5px solid var(--ow-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+  flex-shrink: 0;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.ow-login-remember__box svg { width: 11px; height: 11px; }
+.ow-login-remember input:checked + .ow-login-remember__box {
+  background: var(--ow-emerald);
+  border-color: var(--ow-emerald);
+  color: #FFFFFF;
+}
+.ow-login-remember input:focus-visible + .ow-login-remember__box {
+  outline: 3px solid rgba(5, 150, 105, 0.35);
+  outline-offset: 1px;
 }
 
-/* ========================================================================
-   RESPONSIVE DESIGN
-   ======================================================================== */
+.ow-login-forgot {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ow-emerald);
+  font-family: inherit;
+}
+.ow-login-forgot:hover { text-decoration: underline; }
 
-@media (max-width: 1180px) {
-  .officer-header__nav {
-    display: none;
-  }
-  
-  .officer-mobile-menu-btn {
-    display: flex;
-  }
-  
-  .officer-mobile-menu {
-    display: flex;
+.ow-login-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #FEF2F2;
+  color: #B91C1C;
+  font-size: 13px;
+  line-height: 1.4;
+  border: 1px solid #FCA5A5;
+}
+.ow-login-alert svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; }
+.ow-login-alert--success {
+  background: var(--ow-emerald-pale);
+  color: var(--ow-emerald-hover);
+  border: 1px solid var(--ow-emerald);
+}
+
+.ow-login-submit { width: 100%; justify-content: center; padding: 12px 22px; font-size: 15px; }
+.ow-login-help { width: 100%; justify-content: center; }
+
+.ow-login-spinner-wrap { display: inline-flex; align-items: center; gap: 8px; }
+.ow-login-spinner {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #FFFFFF;
+  animation: ow-login-spin 0.7s linear infinite;
+}
+@keyframes ow-login-spin { to { transform: rotate(360deg); } }
+
+.ow-login-card__footnote {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 20px 0 0;
+  font-size: 12px;
+  color: var(--ow-text-secondary);
+}
+.ow-login-card__footnote svg { width: 14px; height: 14px; color: var(--ow-emerald); flex-shrink: 0; }
+
+@media (max-width: 960px) {
+  .ow-login-hero__inner { grid-template-columns: 1fr; padding-top: 28px; gap: 28px; }
+  .ow-login-features { grid-template-columns: 1fr; }
+  .ow-login-card { max-width: 520px; margin: 0 auto 32px; width: 100%; }
+  /* Stacked mobile layout: the full-bleed stretch-to-footer treatment only
+     makes sense in the two-column desktop grid — revert to a normal,
+     uncropped, centered illustration below the text. */
+  .ow-login-hero__visual { flex: none; min-height: 0; height: auto; overflow: visible; margin-top: 8px; margin-left: 0; margin-right: 0; }
+  .ow-login-hero__visual img {
+    height: auto;
+    max-width: 640px;
+    margin: 0 auto;
+    object-fit: contain;
+    border-radius: 16px;
+    box-shadow: var(--ow-shadow-card);
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
 
-@media (max-width: 1024px) {
-  .officer-hero__container {
+@media (max-width: 680px) {
+  .ow-login-hero__inner { padding: 24px 16px 32px; }
+  .ow-login-card { padding: 26px 20px 22px; }
+}
+
+/* ── RESPONSIVE ───────────────────────────────────────────────────────── */
+
+/* Hide desktop nav at breakpoint */
+@media (max-width: 1100px) {
+  .ow-nav       { display: none; }
+  .ow-menu-btn  { display: flex; }
+  .ow-mobile-menu { display: flex; }
+  .ow-header__inner { gap: 12px; }
+}
+
+@media (max-width: 960px) {
+  .ow-hero__inner {
     grid-template-columns: 1fr;
-    gap: 48px;
+    gap: 28px;
   }
-  
-  .officer-hero__visual {
-    order: -1;
-  }
-  
-  .officer-services__grid {
-    grid-template-columns: 1fr;
-  }
-  
-  .officer-announcements-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 768px) {
-  .officer-header__inner {
-    padding: 14px 20px;
-    gap: 16px;
-  }
-  
-  .officer-header__title {
-    font-size: 14px;
-  }
-  
-  .officer-header__subtitle,
-  .officer-header__badge {
-    display: none;
-  }
-  
-  .officer-hero {
-    padding: 48px 20px;
-  }
-  
-  .officer-hero__actions {
-    flex-direction: column;
+  /* Stacked mobile layout: the full-bleed edge-to-edge cover treatment only
+     makes sense in the two-column desktop grid — revert to a normal,
+     uncropped, centered illustration above the text. */
+  .ow-hero__visual { order: -1; height: auto; overflow: visible; }
+  .ow-hero__illustration {
+    max-width: 480px;
     width: 100%;
+    height: auto;
+    object-fit: contain;
+    margin: 0 auto;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
-  
-  .officer-btn {
-    width: 100%;
-    justify-content: center;
-  }
-  
-  .officer-services,
-  .officer-announcements {
-    padding: 48px 20px;
-  }
-  
-  .officer-benefits-grid {
-    grid-template-columns: 1fr;
-  }
-  
-  .officer-announcements-grid {
-    grid-template-columns: 1fr;
-  }
-  
-  .officer-footer__top {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  
-  .officer-footer__nav {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
+  .ow-cards-row { grid-template-columns: 1fr; }
+  .ow-announce__grid { grid-template-columns: 1fr 1fr; }
+  .ow-announce__item + .ow-announce__item:nth-child(odd)::before { display: none; }
 }
 
-@media (max-width: 480px) {
-  .officer-header__emblem {
-    width: 36px;
-    height: 36px;
-  }
-  
-  .officer-hero__heading {
-    font-size: 32px;
-  }
-  
-  .officer-hero__text {
-    font-size: 16px;
-  }
-  
-  .officer-panel__title {
-    font-size: 20px;
-  }
-  
-  .officer-module-row {
-    padding: 16px;
-  }
-  
-  .officer-module-row__icon {
-    width: 44px;
-    height: 44px;
-  }
-  
-  .officer-module-row__title {
-    font-size: 15px;
-  }
+@media (max-width: 680px) {
+  .ow-header__inner { padding: 0 16px; height: 60px; gap: 10px; }
+  .ow-brand__emblem { width: 38px; height: 38px; }
+  .ow-brand__official { display: none; }
+  .ow-hero { padding: 24px 16px 20px; }
+  .ow-hero__heading { font-size: clamp(1.75rem, 7vw, 2.4rem); }
+  .ow-hero__actions { flex-direction: column; }
+  .ow-btn { width: 100%; justify-content: center; }
+  .ow-main { padding: 0 16px 24px; }
+  .ow-footer { padding: 18px 16px; }
+  .ow-footer__inner { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .ow-footer__nav { flex-direction: column; gap: 8px; }
+  .ow-announce__grid { grid-template-columns: 1fr; }
+  .ow-announce__item + .ow-announce__item::before { display: none; }
+  .ow-benefits { grid-template-columns: 1fr; }
+  .ow-benefit { border-right: none !important; border-bottom: 1px solid var(--ow-border) !important; }
+  .ow-benefit:last-child { border-bottom: none !important; }
 }
 
-/* ========================================================================
-   ACCESSIBILITY & REDUCED MOTION
-   ======================================================================== */
+@media (max-width: 400px) {
+  .ow-brand__name   { font-size: 13px; }
+  .ow-brand__portal { display: none; }
+}
 
+/* ── ACCESSIBILITY ────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 }
 
-/* High contrast mode support */
 @media (prefers-contrast: high) {
-  .officer-panel,
-  .officer-module-row {
-    border-width: 2px;
-  }
-  
-  .officer-btn {
-    border-width: 3px;
-  }
+  .ow-card, .ow-announce-card { border-width: 2px; }
+  .ow-btn { border-width: 3px; }
 }
 
-/* Screen reader only utility */
-.sr-only {
+.ow-sr-only {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+  clip: rect(0,0,0,0);
   white-space: nowrap;
   border-width: 0;
 }

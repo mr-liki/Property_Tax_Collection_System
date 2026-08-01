@@ -345,7 +345,7 @@ export function QuickAnalysisMapDashboard({
   }, [cardId, features, assetCategoryFilter]);
 
   const assetConditionBreakdown = useMemo(
-    () => (cardId === "asset-catalog" ? attributeBreakdown(dashboardFeatures, CONDITION_ATTRIBUTE_KEYS, "Not recorded", ["#22c55e", "#ef4444", "#f59e0b", "#8b5cf6", "#38bdf8", "#ec4899", "#14b8a6"]) : []),
+    () => (cardId === "asset-catalog" ? attributeBreakdown(dashboardFeatures, CONDITION_ATTRIBUTE_KEYS, "Not recorded", ["#22c55e", "#ef4444", "#f59e0b", "#8b5cf6", "#38bdf8", "#ec4899", "#059669"]) : []),
     [cardId, dashboardFeatures]
   );
 
@@ -411,7 +411,7 @@ export function QuickAnalysisMapDashboard({
       groupedFeatures.set(key, [...(groupedFeatures.get(key) ?? []), feature]);
     }
     const locationBreakdown = [...groupedFeatures.entries()]
-      .map(([label, group], index) => ({ label, count: group.length, color: ["#14b8a6", "#38bdf8", "#f97316", "#eab308", "#8b5cf6"][index % 5] }))
+      .map(([label, group], index) => ({ label, count: group.length, color: ["#059669", "#38bdf8", "#f97316", "#eab308", "#8b5cf6"][index % 5] }))
       .sort((a, b) => b.count - a.count)
       .slice(0, 8);
     const issueGroupsDetailed = [...groupedFeatures.entries()]
@@ -430,7 +430,7 @@ export function QuickAnalysisMapDashboard({
           maxDepth: groupDepths.length ? `${Math.max(...groupDepths).toFixed(2)} m` : "No depth",
           minElevation: groupElevations.length ? `${Math.min(...groupElevations).toFixed(2)}` : "No level",
           evidence: `${imageCount} photo / ${surfaceCount} surface`,
-          color: cardId === "pothole-check" ? ["#ef4444", "#f97316", "#eab308", "#14b8a6"][index % 4] : ["#0ea5e9", "#2563eb", "#14b8a6", "#64748b"][index % 4],
+          color: cardId === "pothole-check" ? ["#ef4444", "#f97316", "#eab308", "#059669"][index % 4] : ["#0ea5e9", "#2563eb", "#059669", "#64748b"][index % 4],
         };
       })
       .sort((a, b) => b.count - a.count)
@@ -490,7 +490,7 @@ export function QuickAnalysisMapDashboard({
           : "Record ponding depth, road level and outlet condition before deciding drainage improvement work.";
     const coverage = (count: number) => dashboardFeatures.length ? Math.round((count / dashboardFeatures.length) * 100) : 0;
     const evidenceSignals = [
-      { label: "Location", value: dashboardFeatures.length ? 100 : 0, count: `${locationBreakdown.length}/${dashboardFeatures.length} sites`, color: "#14b8a6" },
+      { label: "Location", value: dashboardFeatures.length ? 100 : 0, count: `${locationBreakdown.length}/${dashboardFeatures.length} sites`, color: "#059669" },
       { label: "Level", value: coverage(elevationValues.length), count: `${elevationValues.length}/${dashboardFeatures.length}`, color: "#2563eb" },
       { label: "Depth", value: coverage(depthValues.length), count: `${depthValues.length}/${dashboardFeatures.length}`, color: cardId === "pothole-check" ? "#f97316" : "#0ea5e9" },
       { label: "Surface", value: coverage(surfaceRecorded), count: `${surfaceRecorded}/${dashboardFeatures.length}`, color: "#eab308" },
@@ -514,7 +514,7 @@ export function QuickAnalysisMapDashboard({
       : [
         { label: "Low point", value: levelSignal, note: lowestElevation !== null ? `lowest ${lowestElevation.toFixed(2)}` : "level missing", color: "#2563eb" },
         { label: "Outlet/crossfall check", value: Math.max(levelSignal, clusterStrength), note: topGroup ? `${topGroup.count} at top site` : "no cluster", color: "#0ea5e9" },
-        { label: "Ponding severity", value: depthSignal, note: deepest !== null ? `${deepest.toFixed(2)} m max` : "depth missing", color: "#14b8a6" },
+        { label: "Ponding severity", value: depthSignal, note: deepest !== null ? `${deepest.toFixed(2)} m max` : "depth missing", color: "#059669" },
         { label: "Surface runoff", value: surfaceSignal, note: topSurface ? topSurface.label : "surface missing", color: "#eab308" },
       ];
     const causeSummary = dashboardFeatures.length === 0
@@ -602,7 +602,7 @@ export function QuickAnalysisMapDashboard({
 
   const generalAnalytics = useMemo(() => {
     const geometry = [
-      { name: "Points", value: dashboardFeatures.filter((feature) => feature.geometry.type.includes("Point")).length, color: "#14b8a6" },
+      { name: "Points", value: dashboardFeatures.filter((feature) => feature.geometry.type.includes("Point")).length, color: "#059669" },
       { name: "Lines", value: dashboardFeatures.filter((feature) => feature.geometry.type.includes("LineString")).length, color: "#38bdf8" },
       { name: "Areas", value: dashboardFeatures.filter((feature) => feature.geometry.type.includes("Polygon")).length, color: "#a78bfa" },
     ].filter((entry) => entry.value > 0);
@@ -696,7 +696,7 @@ export function QuickAnalysisMapDashboard({
     inflow: "Inflow",
     general_deterioration: "General wear",
   };
-  const MANHOLE_ISSUE_PALETTE = ["#ef4444", "#f59e0b", "#c2410c", "#8b5cf6", "#38bdf8", "#ec4899", "#14b8a6", "#94a3b8"];
+  const MANHOLE_ISSUE_PALETTE = ["#ef4444", "#f59e0b", "#c2410c", "#8b5cf6", "#38bdf8", "#ec4899", "#059669", "#94a3b8"];
   const manholeIssueBreakdown = useMemo(() => {
     const counts = new Map<string, number>();
     for (const a of anomalies) {
