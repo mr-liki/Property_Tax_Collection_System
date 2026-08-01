@@ -1,6 +1,7 @@
 import { apiDelete, apiGet, apiPost, apiPostForm, apiPut, ApiError } from "./api";
 import type { UrbanFeature } from "./types";
 import { classifyPropertyTaxFeature, type PropertyTaxClass } from "./propertyTax";
+import { RATE_REFERENCE_TITLE, RATE_REFERENCE_GUIDANCE_VALUE_PER_SQM } from "./propertyTaxRateReference";
 
 export type PropertyTaxAssessmentStatus =
   | "not_assessed"
@@ -250,76 +251,96 @@ const FIELD_CANDIDATES = {
     "Property_ID", "Property ID", "PropertyID", "Existing_PID", "Existing PID", "PID",
     "Premise_Unique_No", "Premise Unique No", "System_Generatd_Premise_ID",
     "System_Generated_Premise_ID", "Premise_ID", "Building_ID", "Building_ID_1",
+    "PROP_ID", "PropID", "PROPERTY_NO", "Property_Number", "TAX_ID", "TaxID",
+    "BUILDING_NO", "Building_Number", "BLDG_ID", "BLDG_NO", "OBJECTID", "FID",
   ],
   assessmentNumber: [
     "Assessment_No", "Assessment No", "Assessment_Number", "Assessment Number",
     "Assesment_No", "Assmt_No", "SAS_No", "SAS No",
+    "ASSESS_NO", "ASSESS_NUM", "ASM_NO", "ASM_NUMBER", "TAX_NO", "Tax_Number",
   ],
   ownerName: [
     "Owner_Name", "Owner Name", "Owner", "Property_Owner", "Land_Owner_Name",
     "Developer_Promoter_Architect_Land_Owner_Owners_Details_Name",
+    "OWNER", "OWN_NAME", "TAXPAYER", "TAX_PAYER", "ASSESSEE", "HOLDER", "OCCUPANT_NAME",
   ],
   taxZone: [
     "Tax_Zone", "Tax Zone", "Property_Zone", "Valuation_Zone", "Zone_Name", "Zone",
+    "TAX_ZONE", "ZONE", "ZONE_CODE", "ZONE_ID", "RATE_ZONE", "VAL_ZONE",
   ],
   propertyUse: [
     "MIXED_TYPE", "Mixed_Type", "Sub_Uses", "Occupancy_Use", "Building_Use",
     "Property_Use", "Current_Use", "Land_Use", "G_Floor_Information", "Layer",
+    "USE_TYPE", "USAGE", "USE_CODE", "USE", "CATEGORY", "CLASSIFICATION", "CLASS",
+    "BLDG_USE", "BLDG_TYPE", "PROPERTY_TYPE", "PROP_USE", "LANDUSE", "BUILDING_CLASS",
   ],
   plotArea: [
     "Extent_of_the_Plot_as_per_survey", "Plot_Area", "Plot Area", "PlotArea",
     "Plot_Extent", "Plot_Extent_Sqm", "Site_Area", "Site Area", "Property_Area",
     "Parcel_Area", "Total_Plot_Area", "Surveyed_Plot_Area", "Plot_Geometry_Area_Sqm",
+    "PLOT_AREA", "PLOT_SIZE", "LOT_AREA", "LOT_SIZE", "SITE_AREA", "LAND_AREA",
+    "PARCEL_AREA", "PARCEL_SIZE", "EXTENT", "AREA_SQM", "AREA_SQFT", "PLOT_SQMTS",
   ],
   footprint: [
     "Coverage_Foot_Print_Sqm", "Coverage Foot Print Sqm", "Building_Footprint",
     "Building_Footprint_Area", "Footprint_Area", "Ground_Coverage", "Building_Area",
     "Shape_Area", "SHAPE_Area", "Shape__Area",
+    "FOOTPRINT", "BLDG_AREA", "BLDG_FOOTPRINT", "GROUND_AREA", "BASE_AREA",
+    "COVERAGE", "PLINTH_AREA", "GROUND_FLOOR_AREA", "GF_AREA", "SHAPE_AREA",
   ],
   builtUp: [
     "Approx_Building_Area_Sqm", "Built_up_Area_sqm", "Built_Up_Area", "Built-up Area",
     "BuiltUpArea", "Total_Built_Up_Area", "Total_Builtup_Area", "Total_Builtup",
     "Buildup_Area", "Builtup_Area", "Documented_Building_Area_Sqm",
+    "BUILTUP_AREA", "BUILT_AREA", "TOTAL_AREA", "TAXABLE_AREA", "CARPET_AREA",
+    "CONSTRUCTION_AREA", "FLOOR_AREA", "TOTAL_FLOOR_AREA", "TFA", "GROSS_AREA",
   ],
   floors: [
     "No_of_Floors", "No. of Floors", "Number_of_Floors", "Number of Floors",
     "Total_No_of_Floors", "Total_Floors", "Floor_Count", "Floors",
+    "NUM_FLOORS", "FLOORS", "FLOOR_COUNT", "NO_FLOORS", "STORIES", "STOREYS",
+    "HEIGHT", "NO_OF_STOREYS", "TOTAL_STOREYS", "FLOOR_NO", "NBR_FLOORS",
   ],
   construction: [
     "Type_of_Building", "Building_Type", "BuildingType", "Construction_Type",
     "ConstructionType", "Structure_Type", "StructureType", "Roof_Type",
+    "CONSTRUCTION", "CONST_TYPE", "STRUCTURE", "STRUCT_TYPE", "ROOF_TYPE",
+    "BUILDING_MATERIAL", "MATERIAL", "BLDG_MATERIAL", "WALL_TYPE", "ROOF_MATERIAL",
   ],
   occupancy: [
     "Occupancy_Status", "OccupancyStatus", "Occupancy", "Occupancy_Type",
     "Occupancy_Use", "Tenure", "Owner_Occupied", "Rental_Status",
+    "OCCUPANCY", "OCC_STATUS", "TENURE", "OWNERSHIP", "OCC_TYPE", "STATUS",
+    "RENTAL", "TENANT_STATUS", "OCCUPIED_BY", "HOLDER_TYPE",
   ],
   annualRate: [
     "Annual_Rate_Per_Sqm", "Annual Rate Per Sqm", "Tax_Rate_Per_Sqm", "Tax Rate Per Sqm",
     "Rate_Per_Sqm", "Rate per sqm", "SR_Rate", "SR Rate", "Unit_Rate", "Property_Tax_Rate",
+    "RATE", "TAX_RATE", "UNIT_RATE", "ANNUAL_RATE", "RATE_SQMT", "RATE_SQM",
   ],
-  usageFactor: ["Usage_Factor", "Use_Factor", "Property_Use_Factor"],
-  zoneFactor: ["Zone_Factor", "Tax_Zone_Factor", "Location_Factor"],
-  constructionFactor: ["Construction_Factor", "Building_Type_Factor", "Structure_Factor"],
-  ageFactor: ["Age_Factor", "Depreciation_Factor"],
-  buildingAge: ["Building_Age", "Age_of_Building", "Building Age", "Age"],
-  constructionYear: ["Year_of_Construction", "Construction_Year", "Year Built", "Built_Year"],
-  cessPercent: ["Cess_Percent", "Cess", "Tax_Cess_Percent"],
-  serviceCharge: ["Service_Charge", "Annual_Service_Charge"],
-  buildingName: ["Building_Name", "Building Name", "Premise_Name_No", "Property_Name", "Name"],
-  buildingId: ["Building_ID", "Building_ID_1", "Building ID", "Structure_ID"],
-  plotId: ["Plot_ID", "Plot ID", "Existing_PID", "Spatial_Plot_Feature_ID"],
-  premiseId: ["Premise_ID", "Premise_Unique_No", "System_Generatd_Premise_ID", "System_Generated_Premise_ID"],
-  doorNumber: ["Door_No", "Door No", "Door_Number", "House_No", "House Number"],
-  sasNumber: ["SAS_No", "SAS No", "SAS_Number"],
-  rrNumber: ["RR_No", "RR No", "RR_Number"],
-  waterConnection: ["Water_Connection_No", "Water Connection No", "Water_Connection_Number"],
-  wardNumber: ["Ward_No", "Ward No", "Ward_Number", "Ward"],
-  blockNumber: ["Block_No", "Block No", "Block_Number", "Block"],
-  surveyNumber: ["Survey_No", "Survey No", "R_S_No", "T_S_No", "UPOR_No"],
-  ownerMobile: ["Owner_Mobile_No", "Owner Mobile No", "Owner_Mobile", "Mobile_No"],
-  ownerEmail: ["Owner_Email", "Owner Email", "Email"],
-  tenantName: ["Tenant_Name", "Tenant Name"],
-  cadText: ["CAD_TEXT", "CAD Text"],
+  usageFactor: ["Usage_Factor", "Use_Factor", "Property_Use_Factor", "USE_FACTOR", "USAGE_MULTIPLIER"],
+  zoneFactor: ["Zone_Factor", "Tax_Zone_Factor", "Location_Factor", "ZONE_FACTOR", "LOCATION_MULTIPLIER"],
+  constructionFactor: ["Construction_Factor", "Building_Type_Factor", "Structure_Factor", "CONST_FACTOR", "STRUCTURE_MULTIPLIER"],
+  ageFactor: ["Age_Factor", "Depreciation_Factor", "AGE_FACTOR", "DEPRECIATION"],
+  buildingAge: ["Building_Age", "Age_of_Building", "Building Age", "Age", "BLDG_AGE", "AGE", "AGE_YEARS"],
+  constructionYear: ["Year_of_Construction", "Construction_Year", "Year Built", "Built_Year", "YEAR_BUILT", "CONST_YEAR", "BUILD_YEAR", "YR_BUILT"],
+  cessPercent: ["Cess_Percent", "Cess", "Tax_Cess_Percent", "CESS", "CESS_PCT", "CESS_PERCENT"],
+  serviceCharge: ["Service_Charge", "Annual_Service_Charge", "SERVICE_CHARGE", "SVC_CHARGE", "SERVICE_FEE"],
+  buildingName: ["Building_Name", "Building Name", "Premise_Name_No", "Property_Name", "Name", "BLDG_NAME", "NAME", "PROPERTY_NAME", "PREMISES"],
+  buildingId: ["Building_ID", "Building_ID_1", "Building ID", "Structure_ID", "BLDG_ID", "STRUCT_ID", "OBJECTID", "FEATURE_ID"],
+  plotId: ["Plot_ID", "Plot ID", "Existing_PID", "Spatial_Plot_Feature_ID", "PLOT_ID", "PLOT_NO", "PARCEL_ID", "LOT_ID", "LOT_NO"],
+  premiseId: ["Premise_ID", "Premise_Unique_No", "System_Generatd_Premise_ID", "System_Generated_Premise_ID", "PREMISE_ID", "PREM_ID"],
+  doorNumber: ["Door_No", "Door No", "Door_Number", "House_No", "House Number", "DOOR_NO", "HOUSE_NO", "H_NO", "DOOR_NUM"],
+  sasNumber: ["SAS_No", "SAS No", "SAS_Number", "SAS_NUM", "SAS"],
+  rrNumber: ["RR_No", "RR No", "RR_Number", "RR_NUM", "RR"],
+  waterConnection: ["Water_Connection_No", "Water Connection No", "Water_Connection_Number", "WATER_NO", "WATER_CONN", "WATER_ID"],
+  wardNumber: ["Ward_No", "Ward No", "Ward_Number", "Ward", "WARD", "WARD_NO", "WARD_NUM", "WARD_CODE"],
+  blockNumber: ["Block_No", "Block No", "Block_Number", "Block", "BLOCK", "BLOCK_NO", "BLOCK_NUM", "BLK_NO"],
+  surveyNumber: ["Survey_No", "Survey No", "R_S_No", "T_S_No", "UPOR_No", "SURVEY_NO", "SY_NO", "SY_NUM", "SURVEY"],
+  ownerMobile: ["Owner_Mobile_No", "Owner Mobile No", "Owner_Mobile", "Mobile_No", "MOBILE", "PHONE", "CONTACT", "MOBILE_NO", "PHONE_NO"],
+  ownerEmail: ["Owner_Email", "Owner Email", "Email", "EMAIL", "E_MAIL", "CONTACT_EMAIL"],
+  tenantName: ["Tenant_Name", "Tenant Name", "TENANT", "TENANT_NAME", "RENTER"],
+  cadText: ["CAD_TEXT", "CAD Text", "TEXT", "LABEL", "ANNOTATION", "CAD_LABEL"],
 } as const;
 
 const FLOOR_FIELD_DEFINITIONS = [
@@ -349,12 +370,35 @@ function findValue(
   candidates: readonly string[],
 ): { value: unknown; key: string } | null {
   const normalized = new Map(Object.keys(attributes).map((key) => [normalizeKey(key), key]));
+  
+  // First pass: exact match
   for (const candidate of candidates) {
     const key = normalized.get(normalizeKey(candidate));
     if (!key) continue;
     const value = attributes[key];
     if (isMeaningful(value)) return { value, key };
   }
+  
+  // Second pass: fuzzy pattern matching
+  // Extract key tokens from candidates to search for partial matches
+  const candidateTokens = new Set(
+    candidates.flatMap(c => normalizeKey(c).match(/[a-z]{3,}/g) || [])
+  );
+  
+  for (const [normalizedKey, originalKey] of normalized.entries()) {
+    const keyTokens = normalizedKey.match(/[a-z]{3,}/g) || [];
+    // Check if any significant token from the field matches any candidate token
+    const hasMatch = keyTokens.some(token => 
+      candidateTokens.has(token) || 
+      Array.from(candidateTokens).some(ct => ct.includes(token) || token.includes(ct))
+    );
+    
+    if (hasMatch) {
+      const value = attributes[originalKey];
+      if (isMeaningful(value)) return { value, key: originalKey };
+    }
+  }
+  
   return null;
 }
 
@@ -402,49 +446,57 @@ function canonicalOccupancy(value: unknown): string | null {
   return raw;
 }
 
+// "Needs Review" and "Other" mean the classifier has no confident use —
+// treated the same way the old 3-bucket "Others" catch-all was: never
+// pre-filled into the officer-facing form as if it were a real answer.
+const NON_CONFIDENT_TAX_CLASSES = new Set<PropertyTaxClass>(["Needs Review", "Other"]);
+
 function asPropertyTaxClass(value: string | null): PropertyTaxClass | null {
   if (!value) return null;
-  const allowed: PropertyTaxClass[] = [
-    "Residential", "Commercial", "Mixed Use", "Industrial", "Public & Semi Public",
-    "Dilapidated", "Under Construction", "Other", "Unclassified",
-  ];
+  const allowed: PropertyTaxClass[] = ["Residential", "Commercial", "Mixed Use", "Industrial", "Institutional", "Vacant/Open Site"];
   return allowed.includes(value as PropertyTaxClass) ? value as PropertyTaxClass : null;
 }
 
 function canonicalUse(value: unknown, fallback: PropertyTaxClass): string | null {
   const raw = asText(value);
-  if (!raw) return fallback === "Unclassified" ? null : fallback;
+  if (!raw) return NON_CONFIDENT_TAX_CLASSES.has(fallback) ? null : fallback;
   const normalized = normalizeKey(raw);
   const hasResidential = normalized.includes("residential") || normalized === "r" || normalized === "res";
   const hasCommercial = normalized.includes("commercial") || normalized === "c" || normalized === "com" || normalized.includes("shop");
-  if (normalized === "m" || normalized === "cr" || normalized === "rc" || normalized.includes("mixed") || (hasResidential && hasCommercial)) return "Mixed Use";
+
+  // Mixed use maps to Commercial
+  if (normalized === "m" || normalized === "cr" || normalized === "rc" || normalized.includes("mixed") || (hasResidential && hasCommercial)) return "Commercial";
   if (hasResidential) return "Residential";
   if (hasCommercial) return "Commercial";
-  if (normalized === "i" || normalized.includes("industrial") || normalized.includes("factory")) return "Industrial";
-  if (normalized === "d" || normalized.includes("dilapidated") || normalized.includes("ruin")) return "Dilapidated";
-  if (["p", "psp"].includes(normalized) || normalized.includes("public") || normalized.includes("semipublic") || normalized.includes("institution")) return "Public & Semi Public";
+
+  // Everything else (industrial, public, dilapidated, under construction) maps to Other
+  if (normalized === "i" || normalized.includes("industrial") || normalized.includes("factory")) return "Other";
+  if (normalized === "d" || normalized.includes("dilapidated") || normalized.includes("ruin")) return "Other";
+  if (["p", "psp"].includes(normalized) || normalized.includes("public") || normalized.includes("semipublic") || normalized.includes("institution")) return "Other";
   if (normalized === "tc" || normalized.includes("transportcommunication")) return "Other";
-  if (normalized.includes("underconstruction")) return "Under Construction";
+  if (normalized.includes("underconstruction")) return "Other";
   return raw;
 }
 
-export const INDICATIVE_PROPERTY_TAX_RATE_SOURCE = "Indicative GIS survey rate schedule 2026-27 · editable · not an official municipal rate";
+// Sourced from the uploaded reference document — see propertyTaxRateReference.ts
+// for the full transcribed table and per-class derivation notes. Shown to the
+// officer via the clickable rate-source link in the Tax Assessment tab.
+export const INDICATIVE_PROPERTY_TAX_RATE_SOURCE = `${RATE_REFERENCE_TITLE} (guidance value ₹${RATE_REFERENCE_GUIDANCE_VALUE_PER_SQM.toLocaleString("en-IN")}/sqm) · editable · not an official municipal tariff`;
 
 const INDICATIVE_ANNUAL_RATES: Record<PropertyTaxClass, number> = {
-  Residential: 12,
-  Commercial: 30,
-  "Mixed Use": 22,
-  Industrial: 24,
-  "Public & Semi Public": 8,
-  Dilapidated: 5,
-  "Under Construction": 6,
+  Residential: 42.5,
+  Commercial: 87.5,
+  "Mixed Use": 80,
+  Industrial: 61.25,
+  Institutional: 21.25,
+  "Vacant/Open Site": 17.5,
+  "Needs Review": 10,
   Other: 10,
-  Unclassified: 10,
 };
 
 export function indicativeAnnualRate(propertyUse: string | null): number {
-  const normalized = canonicalUse(propertyUse, "Unclassified");
-  const taxClass = asPropertyTaxClass(normalized) ?? "Unclassified";
+  const normalized = canonicalUse(propertyUse, "Needs Review");
+  const taxClass = asPropertyTaxClass(normalized) ?? "Needs Review";
   return INDICATIVE_ANNUAL_RATES[taxClass];
 }
 
@@ -616,7 +668,7 @@ function extractFloorAssessments(
     for (let index = 0; index < floorCount; index += 1) {
       lines.push({
         floor_name: index === 0 ? "Ground floor" : `Floor ${index}`,
-        property_use: fallbackUse === "Unclassified" ? null : fallbackUse,
+        property_use: NON_CONFIDENT_TAX_CLASSES.has(fallbackUse) ? null : fallbackUse,
         area_sqm: perFloorArea,
         annual_rate_per_sqm: null,
         usage_factor: 1,
@@ -789,7 +841,7 @@ export function blankAssessmentPayload(snapshot: GisTaxSnapshot): PropertyTaxAss
     occupancy_status: snapshot.occupancy_status,
     construction_type: snapshot.construction_type,
     tax_zone: snapshot.tax_zone,
-    municipal_use: snapshot.tax_class === "Unclassified" ? null : snapshot.tax_class,
+    municipal_use: NON_CONFIDENT_TAX_CLASSES.has(snapshot.tax_class) ? null : snapshot.tax_class,
     municipal_plot_area_sqm: snapshot.plot_area_sqm,
     municipal_built_up_area_sqm: snapshot.built_up_area_sqm,
     municipal_floor_count: snapshot.floor_count,
@@ -824,7 +876,7 @@ export function hydratePayloadFromGisSurvey(
       || (line.annual_rate_per_sqm !== null && line.annual_rate_per_sqm > 0)
     )
   ));
-  const surveyUse = snapshot.tax_class === "Unclassified" ? null : snapshot.tax_class;
+  const surveyUse = NON_CONFIDENT_TAX_CLASSES.has(snapshot.tax_class) ? null : snapshot.tax_class;
   const preferText = (currentValue: string | null, surveyValue: string | null) => (
     isMeaningful(currentValue) ? String(currentValue).trim() : surveyValue
   );

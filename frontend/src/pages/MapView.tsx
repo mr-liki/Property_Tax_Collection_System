@@ -11,7 +11,6 @@ import {
   type RasterDisplaySettings,
 } from "../components/MapCanvas";
 import { ReportGenerator } from "../components/WardReportPanel";
-import { AiAssistant } from "../components/AiAssistant";
 import { PointVerificationPanel } from "../components/PointVerificationPanel";
 import { PropertyTaxAssessmentPanel } from "../components/PropertyTaxAssessmentPanel";
 import { DropOverlay } from "../components/DropOverlay";
@@ -119,7 +118,10 @@ export function MapView() {
     feature: UrbanFeature;
     ai: AiVerificationContext;
   } | null>(null);
-  const [aiHighlights, setAiHighlights] = useState<AiHighlight[]>([]);
+  // Setter is unused now that the AiAssistant floating button is disabled
+  // (see the commented-out render call below) — kept as state so
+  // MapCanvas's aiHighlights prop still has a stable, valid value.
+  const [aiHighlights] = useState<AiHighlight[]>([]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [quickAnalysisActive, setQuickAnalysisActive] = useState(
     quickAnalysisViewState.sidebarPanel === "analysis"
@@ -448,6 +450,8 @@ export function MapView() {
 
       {!quickAnalysisActive && <ReportGenerator datasets={mapSelectedDatasets} />}
 
+      {/* AiAssistant floating button hidden per request — component code kept
+          intact so it can be re-enabled later, just not rendered.
       {!quickAnalysisActive && (
         <AiAssistant
           filter={filter}
@@ -455,6 +459,7 @@ export function MapView() {
           onAiHighlights={setAiHighlights}
         />
       )}
+      */}
 
       <PointVerificationPanel
         feature={verificationTarget?.feature ?? null}

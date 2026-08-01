@@ -1,8 +1,6 @@
 import { useEffect, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
-import { ROLE_LABELS, formatOfficerId } from "../lib/officerIdentity";
-import governmentLogo from "../assets/government-karnataka-logo.png";
+import { Link } from "react-router-dom";
+import { SharedTopHeader } from "./SharedTopHeader";
 
 /* ── Inline SVG icons (shell chrome only) ─────────────────────────────── */
 function HomeIcon() {
@@ -98,23 +96,6 @@ function ChevronRightIcon() {
     </svg>
   );
 }
-function BellIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-    </svg>
-  );
-}
-function HelpCircleIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="10" />
-      <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 2-3 4" />
-      <path d="M12 17h.01" />
-    </svg>
-  );
-}
 
 /* ── Sidebar / top-nav items — mapped to the closest existing module ─────
    Several labels (Assessments, Collections, Property Records, Receipt
@@ -132,7 +113,7 @@ export const OFFICER_NAV_ITEMS: NavItem[] = [
   { id: "dashboard", label: "Dashboard", route: "/dashboard", Icon: HomeIcon },
   { id: "assessments", label: "Assessments", route: "/map", Icon: ClipboardIcon, expandable: true },
   { id: "collections", label: "Collections", route: "/datasets", Icon: DatabaseIcon, expandable: true },
-  { id: "records", label: "Property Records", route: "/datasets", Icon: BuildingIcon, expandable: true },
+  { id: "records", label: "Property Records", route: "/map", Icon: BuildingIcon, expandable: true },
   { id: "verification", label: "Receipt Verification", route: "/layer-review", Icon: ShieldCheckIcon },
   { id: "grievances", label: "Grievances", route: "/grievance", Icon: HeadsetIcon },
   { id: "reports", label: "Reports", route: "/analytics", Icon: BarChartIcon },
@@ -147,67 +128,16 @@ interface OfficerAppShellProps {
 }
 
 export function OfficerAppShell({ activeNavId, children }: OfficerAppShellProps) {
-  const { user } = useAuth();
-  const navigate = useNavigate();
-
   useEffect(() => {
     document.body.classList.add("ow-scroll");
     return () => { document.body.classList.remove("ow-scroll"); };
   }, []);
 
-  const roleLabel = user ? (ROLE_LABELS[user.role] ?? user.role) : "Officer";
-  const officerId = user ? formatOfficerId(user.id) : "OFF00000";
-  const firstName = user?.name?.trim().split(/\s+/)[0] ?? "Officer";
-
   return (
     <div className="od-page">
       <a className="ow-skip" href="#od-main">Skip to main content</a>
 
-      <header className="od-topbar" data-testid="officer-topbar">
-        <div className="od-topbar__inner">
-          <Link to="/dashboard" className="od-brand">
-            <img src={governmentLogo} alt="Government of Karnataka emblem" className="od-brand__emblem" />
-            <div className="od-brand__text">
-              <span className="od-brand__name">Property Tax Collection System</span>
-              <span className="od-brand__sub">Official Government Administration Portal</span>
-            </div>
-          </Link>
-
-          <span className="od-topbar__divider" aria-hidden="true" />
-
-          <div className="od-brand od-brand--portal">
-            <span className="od-brand__portal-icon"><ShieldCheckIcon /></span>
-            <div className="od-brand__text">
-              <span className="od-brand__name">Officer Portal</span>
-              <span className="od-brand__sub">Revenue Department</span>
-            </div>
-          </div>
-
-          <div className="od-topbar__right">
-            <button type="button" className="od-icon-btn" aria-label="Notifications" data-testid="officer-notifications">
-              <BellIcon />
-              <span className="od-icon-btn__badge">3</span>
-            </button>
-            <button type="button" className="od-help-btn" data-testid="officer-help">
-              <HelpCircleIcon />
-              <span>Help</span>
-            </button>
-            <span className="od-topbar__divider" aria-hidden="true" />
-            <button
-              type="button"
-              className="od-user-menu"
-              onClick={() => navigate("/profile")}
-              data-testid="officer-user-menu"
-            >
-              <span className="od-user-menu__avatar">{firstName.charAt(0).toUpperCase()}</span>
-              <span className="od-user-menu__text">
-                <span className="od-user-menu__name">{user?.name ?? roleLabel}</span>
-                <span className="od-user-menu__id">Officer ID: {officerId}</span>
-              </span>
-            </button>
-          </div>
-        </div>
-      </header>
+      <SharedTopHeader />
 
       <div className="od-shell">
         <nav className="od-sidebar" aria-label="Officer navigation">

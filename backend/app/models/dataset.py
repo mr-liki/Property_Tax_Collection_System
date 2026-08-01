@@ -69,7 +69,15 @@ class Dataset(Base):
     updated_at: Mapped[datetime] = updated_at_col()
 
     uploader = relationship("User", back_populates="datasets", lazy="joined")
+    # passive_deletes=True: features.dataset_id already has ON DELETE CASCADE
+    # at the database level (see Feature.dataset_id), so deleting a Dataset
+    # lets Postgres cascade-delete its features (and their review items /
+    # versions / comments, which are themselves DB-cascaded — see Feature)
+    # in one statement instead of SQLAlchemy loading every row into Python
+    # and issuing an individual DELETE per row, which was the cause of
+    # large datasets taking a long time to delete.
     features = relationship(
-        "Feature", back_populates="dataset", cascade="all, delete-orphan", lazy="raise"
+        "Feature", back_populates="dataset", cascade="all, delete-orphan",
+        passive_deletes=True, lazy="raise",
     )
     placemarks = relationship("Placemark", back_populates="dataset", lazy="raise")

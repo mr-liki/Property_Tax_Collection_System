@@ -15,6 +15,8 @@ function validEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
 
+const REMEMBERED_EMAIL_KEY = "davangere.rememberedEmail";
+
 /* ── Inline SVG icons ──────────────────────────────────────────────────── */
 function ShieldCheckIcon() {
   return (
@@ -164,11 +166,19 @@ export function LoginPage() {
   const [searchParams] = useSearchParams();
   const passwordChanged = searchParams.get("passwordChanged") === "1";
 
+  const rememberedEmail = (() => {
+    try {
+      return window.localStorage.getItem(REMEMBERED_EMAIL_KEY) ?? "";
+    } catch {
+      return "";
+    }
+  })();
+
   const [menuOpen, setMenuOpen] = useState(false);
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(rememberedEmail);
   const [password, setPassword] = useState("");
   const [department, setDepartment] = useState("");
-  const [rememberDevice, setRememberDevice] = useState(false);
+  const [rememberDevice, setRememberDevice] = useState(!!rememberedEmail);
   const [showPw, setShowPw] = useState(false);
   const [emailState, setEmailState] = useState<FieldState>({ touched: false, error: null });
   const [pwState, setPwState] = useState<FieldState>({ touched: false, error: null });
@@ -181,7 +191,8 @@ export function LoginPage() {
   }, []);
 
   useEffect(() => {
-    // The application never restores or prefills a login password.
+    // "Remember me" persists the sign-in session and the email address —
+    // it never stores or prefills the password.
     setPassword("");
     setShowPw(false);
   }, []);
@@ -211,8 +222,18 @@ export function LoginPage() {
     if (!validate()) return;
     setBusy(true);
     try {
-      const loggedInUser = await login(email.trim().toLowerCase(), password);
+      const normalizedEmail = email.trim().toLowerCase();
+      const loggedInUser = await login(normalizedEmail, password, rememberDevice);
       void loggedInUser;
+      try {
+        if (rememberDevice) {
+          window.localStorage.setItem(REMEMBERED_EMAIL_KEY, normalizedEmail);
+        } else {
+          window.localStorage.removeItem(REMEMBERED_EMAIL_KEY);
+        }
+      } catch {
+        /* localStorage unavailable — remembering the email is best-effort */
+      }
     } catch (error) {
       const message =
         error instanceof ApiError
@@ -431,7 +452,7 @@ export function LoginPage() {
                       disabled={busy}
                     />
                     <span className="ow-login-remember__box"><CheckIcon /></span>
-                    <span>Remember this device</span>
+                    <span>Remember me</span>
                   </label>
                   <button type="button" className="ow-login-forgot">Forgot Password?</button>
                 </div>

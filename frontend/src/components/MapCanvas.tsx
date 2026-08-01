@@ -5022,6 +5022,25 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
           return !objIds.has(did);
         });
 
+    // DEBUG: Pipeline Stage 1 - Raw Features
+    const rawPolygonCount = rawFeatures.filter(f => 
+      f.geometry?.type === "Polygon" || f.geometry?.type === "MultiPolygon"
+    ).length;
+    const sampleRawPolygon = rawFeatures.find(f => f.geometry?.type === "Polygon" || f.geometry?.type === "MultiPolygon");
+    console.log("[PROPERTY_TAX_PIPELINE_STAGE_1_RAW]", {
+      totalRawFeatures: rawFeatures.length,
+      rawPolygonCount,
+      samplePolygon: sampleRawPolygon ? {
+        id: sampleRawPolygon.id,
+        geometryType: sampleRawPolygon.geometry?.type,
+        propertiesKeys: Object.keys(sampleRawPolygon.properties || {}),
+        hasAttributes: !!(sampleRawPolygon.properties as any)?.attributes,
+        datasetId: (sampleRawPolygon.properties as any)?.dataset_id,
+        category: (sampleRawPolygon.properties as any)?.category,
+        gdbLayer: (sampleRawPolygon.properties as any)?.attributes?.gdb_layer,
+      } : null,
+    });
+
     // A named landmark and generic Temple survey point commonly occupy same
     // coordinate. Keep named place only: one icon and one correct hover card.
     const namedTempleLocations = rawFeatures
@@ -5059,6 +5078,29 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
     // panorama applies the same client-side layer visibility controls and
     // creates nearby, georeferenced markers without issuing another request.
     setLoadedFeatures(features as unknown as UrbanFeature[]);
+
+    // DEBUG: Pipeline Stage 2 - After Classification
+    const enrichedPolygonCount = features.filter(f => 
+      f.geometry?.type === "Polygon" || f.geometry?.type === "MultiPolygon"
+    ).length;
+    const principalBuildingCount = features.filter(f => 
+      (f.properties as any)?.[TAX_PRINCIPAL_PROP] === true
+    ).length;
+    const sampleEnrichedPolygon = features.find(f => f.geometry?.type === "Polygon" || f.geometry?.type === "MultiPolygon");
+    console.log("[PROPERTY_TAX_PIPELINE_STAGE_2_ENRICHED]", {
+      totalEnrichedFeatures: features.length,
+      enrichedPolygonCount,
+      principalBuildingCount,
+      samplePolygon: sampleEnrichedPolygon ? {
+        id: sampleEnrichedPolygon.id,
+        geometryType: sampleEnrichedPolygon.geometry?.type,
+        datasetId: (sampleEnrichedPolygon.properties as any)?.dataset_id,
+        sourceLayer: (sampleEnrichedPolygon.properties as any)?.[VIZ_SOURCE_LAYER_PROP],
+        taxPrincipal: (sampleEnrichedPolygon.properties as any)?.[TAX_PRINCIPAL_PROP],
+        taxClass: (sampleEnrichedPolygon.properties as any)?.[TAX_CLASS_PROP],
+        taxSource: (sampleEnrichedPolygon.properties as any)?.[TAX_CLASS_SOURCE_PROP],
+      } : null,
+    });
 
     // Cache coordinates for every Point feature so the AI highlight layer
     // can place its circles correctly even when highlights arrive after load.
@@ -8018,8 +8060,14 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
 
     map.on("load", () => {
       map.addSource(FEATURE_SOURCE, { type: "geojson", data: EMPTY_FC as unknown as GeoJSON.FeatureCollection, promoteId: "id" });
-      map.addLayer({ id: LAYER_POLY_FILL, type: "fill", source: FEATURE_SOURCE, filter: POLY_BASE_FILTER, paint: { "fill-color": ["interpolate", ["linear"], ["coalesce", ["get", "severity"], 0], 0, "#3aa1ff", 0.5, "#f5c542", 1, "#ff5a3d"], "fill-opacity": 0.35 } });
+      
+      // Add lines BEFORE fills so polygons render on top and intercept hover/click first
+      map.addLayer({ id: LAYER_LINES, type: "line", source: FEATURE_SOURCE, filter: LINE_BASE_FILTER, paint: { "line-color": ["interpolate", ["linear"], ["coalesce", ["get", "severity"], 0], 0, "#3aa1ff", 0.5, "#f5c542", 1, "#ff5a3d"], "line-width": 2.5 } });
       map.addLayer({ id: LAYER_POLY_OUTLINE, type: "line", source: FEATURE_SOURCE, filter: POLY_BASE_FILTER, paint: { "line-color": "#0b1013", "line-width": 1 } });
+      
+      // Polygon fills come after lines (render on top)
+      map.addLayer({ id: LAYER_POLY_FILL, type: "fill", source: FEATURE_SOURCE, filter: POLY_BASE_FILTER, paint: { "fill-color": ["interpolate", ["linear"], ["coalesce", ["get", "severity"], 0], 0, "#3aa1ff", 0.5, "#f5c542", 1, "#ff5a3d"], "fill-opacity": 0.35 } });
+      
       map.addLayer({
         id: LAYER_SURFACE_GLOW,
         type: "line",
@@ -8043,16 +8091,18 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
           "line-opacity": 0,
         },
       });
-      map.addLayer({ id: LAYER_LINES, type: "line", source: FEATURE_SOURCE, filter: LINE_BASE_FILTER, paint: { "line-color": ["interpolate", ["linear"], ["coalesce", ["get", "severity"], 0], 0, "#3aa1ff", 0.5, "#f5c542", 1, "#ff5a3d"], "line-width": 2.5 } });
+      
+      // Cadastral layers: lines before fills
       map.addLayer({
-        id: LAYER_POLY_FILL_CADASTRAL,
-        type: "fill",
+        id: LAYER_LINES_CADASTRAL,
+        type: "line",
         source: FEATURE_SOURCE,
-        filter: POLY_BASE_FILTER,
+        filter: LINE_BASE_FILTER,
         layout: { visibility: "none" },
         paint: {
-          "fill-color": cadastralPolygonFillExpression(),
-          "fill-opacity": 0.18,
+          "line-color": cadastralLineColorExpression(),
+          "line-width": cadastralLineWidthExpression(),
+          "line-opacity": 0.82,
         },
       });
       map.addLayer({
@@ -8068,15 +8118,14 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
         },
       });
       map.addLayer({
-        id: LAYER_LINES_CADASTRAL,
-        type: "line",
+        id: LAYER_POLY_FILL_CADASTRAL,
+        type: "fill",
         source: FEATURE_SOURCE,
-        filter: LINE_BASE_FILTER,
+        filter: POLY_BASE_FILTER,
         layout: { visibility: "none" },
         paint: {
-          "line-color": cadastralLineColorExpression(),
-          "line-width": cadastralLineWidthExpression(),
-          "line-opacity": 0.82,
+          "fill-color": cadastralPolygonFillExpression(),
+          "fill-opacity": 0.18,
         },
       });
       map.addLayer({
@@ -9243,8 +9292,60 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
         ];
         const hit = map.queryRenderedFeatures(clickBox, { layers: ALL_CLICKABLE });
         if (!hit.length) return;
+        
+        // Prioritize features intelligently when multiple layers overlap
+        const prioritizeFeature = (features: typeof hit) => {
+          const baseFeatures = features.filter((f) => BASE_CLICKABLE.includes(f.layer?.id as string));
+          const aiFeatures = features.filter((f) => AI_CLICKABLE.includes(f.layer?.id as string));
+          
+          // Separate by geometry type
+          const points = baseFeatures.filter((f) => f.geometry.type.includes("Point"));
+          const polygons = baseFeatures.filter((f) => f.geometry.type.includes("Polygon"));
+          const lines = baseFeatures.filter((f) => f.geometry.type.includes("Line"));
+          
+          // Points have highest priority
+          if (points.length > 0) return points[0];
+          
+          // For polygons, prefer smaller ones and fill layers over boundaries
+          if (polygons.length > 0) {
+            const fillPolygons = polygons.filter((f) => 
+              f.layer?.id === LAYER_POLY_FILL || 
+              f.layer?.id === LAYER_POLY_FILL_CADASTRAL ||
+              f.layer?.id === VIZ_SELECTED_POLY_FILL
+            );
+            const linePolygons = polygons.filter((f) => 
+              f.layer?.id === LAYER_LINES || 
+              f.layer?.id === LAYER_LINES_CADASTRAL ||
+              f.layer?.id === VIZ_SELECTED_LINES
+            );
+            
+            if (fillPolygons.length > 0) {
+              const sorted = fillPolygons.sort((a, b) => {
+                const areaA = a.properties?.Shape_Area ?? a.properties?.SHAPE_Area ?? a.properties?.Area ?? Infinity;
+                const areaB = b.properties?.Shape_Area ?? b.properties?.SHAPE_Area ?? b.properties?.Area ?? Infinity;
+                return areaA - areaB;
+              });
+              return sorted[0];
+            }
+            
+            if (linePolygons.length > 0) {
+              const sorted = linePolygons.sort((a, b) => {
+                const areaA = a.properties?.Shape_Area ?? a.properties?.SHAPE_Area ?? a.properties?.Area ?? Infinity;
+                const areaB = b.properties?.Shape_Area ?? b.properties?.SHAPE_Area ?? b.properties?.Area ?? Infinity;
+                return areaA - areaB;
+              });
+              return sorted[0];
+            }
+            
+            return polygons[0];
+          }
+          
+          if (lines.length > 0) return lines[0];
+          return aiFeatures[0] ?? features[0];
+        };
+        
         const isAi = AI_CLICKABLE.includes(hit[0].layer?.id as string);
-        const base = isAi ? hit.find((f) => BASE_CLICKABLE.includes(f.layer?.id as string)) : hit[0];
+        const base = isAi ? hit.find((f) => BASE_CLICKABLE.includes(f.layer?.id as string)) : prioritizeFeature(hit);
         const selected = decodeFeature(base ?? hit[0]);
         if (quickAnalysisActiveRef.current) {
           if (quickAnalysisFeatureClickConsumedRef.current) return;
@@ -9343,8 +9444,36 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
         if (!hit.length) return;
         const activeMode = detectionModeRef.current;
         if (!aiOverlayEnabledRef.current || !activeMode) return;
+        
+        // Prioritize features intelligently when multiple layers overlap
+        const prioritizeFeature = (features: typeof hit) => {
+          const baseFeatures = features.filter((f) => BASE_CLICKABLE.includes(f.layer?.id as string));
+          const aiFeatures = features.filter((f) => AI_CLICKABLE.includes(f.layer?.id as string));
+          const points = baseFeatures.filter((f) => f.geometry.type.includes("Point"));
+          const polygons = baseFeatures.filter((f) => f.geometry.type.includes("Polygon"));
+          const lines = baseFeatures.filter((f) => f.geometry.type.includes("Line"));
+          
+          if (points.length > 0) return points[0];
+          if (polygons.length > 0) {
+            const fillPolygons = polygons.filter((f) => 
+              f.layer?.id === LAYER_POLY_FILL || f.layer?.id === LAYER_POLY_FILL_CADASTRAL || f.layer?.id === VIZ_SELECTED_POLY_FILL
+            );
+            if (fillPolygons.length > 0) {
+              const sorted = fillPolygons.sort((a, b) => {
+                const areaA = a.properties?.Shape_Area ?? a.properties?.SHAPE_Area ?? a.properties?.Area ?? Infinity;
+                const areaB = b.properties?.Shape_Area ?? b.properties?.SHAPE_Area ?? b.properties?.Area ?? Infinity;
+                return areaA - areaB;
+              });
+              return sorted[0];
+            }
+            return polygons[0];
+          }
+          if (lines.length > 0) return lines[0];
+          return aiFeatures[0] ?? features[0];
+        };
+        
         const isAi = AI_CLICKABLE.includes(hit[0].layer?.id as string);
-        const base = isAi ? hit.find((f) => BASE_CLICKABLE.includes(f.layer?.id as string)) : hit[0];
+        const base = isAi ? hit.find((f) => BASE_CLICKABLE.includes(f.layer?.id as string)) : prioritizeFeature(hit);
         const selected = decodeFeature(base ?? hit[0]);
         let anomaly = anomalyByFeatureIdRef.current[anomalyLookupKey(DETECTION_MODE_ANOMALY_TYPE[activeMode], selected.properties.id)];
         const mappedAnomalyId = (activeMode === "drains" || activeMode === "powerlines")
@@ -9377,9 +9506,71 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
         }
         const hit = map.queryRenderedFeatures(e.point, { layers: ALL_CLICKABLE });
         if (!hit.length) { setHover(null); return; }
+        
+        // Prioritize features intelligently when multiple layers overlap:
+        // 1. Filled polygons (buildings) over lines (boundaries)
+        // 2. Smaller area features over larger ones (avoid big ward boundaries)
+        // 3. Points over everything else
+        const prioritizeFeature = (features: typeof hit) => {
+          const baseFeatures = features.filter((f) => BASE_CLICKABLE.includes(f.layer?.id as string));
+          const aiFeatures = features.filter((f) => AI_CLICKABLE.includes(f.layer?.id as string));
+          
+          // Separate by geometry type
+          const points = baseFeatures.filter((f) => f.geometry.type.includes("Point"));
+          const polygons = baseFeatures.filter((f) => f.geometry.type.includes("Polygon"));
+          const lines = baseFeatures.filter((f) => f.geometry.type.includes("Line"));
+          
+          // Points have highest priority (markers, manholes, etc.)
+          if (points.length > 0) return points[0];
+          
+          // For polygons, prefer smaller ones (buildings over ward boundaries)
+          if (polygons.length > 0) {
+            // Filter out fill layers (actual polygons) vs line layers (boundaries)
+            const fillPolygons = polygons.filter((f) => 
+              f.layer?.id === LAYER_POLY_FILL || 
+              f.layer?.id === LAYER_POLY_FILL_CADASTRAL ||
+              f.layer?.id === VIZ_SELECTED_POLY_FILL
+            );
+            const linePolygons = polygons.filter((f) => 
+              f.layer?.id === LAYER_LINES || 
+              f.layer?.id === LAYER_LINES_CADASTRAL ||
+              f.layer?.id === VIZ_SELECTED_LINES
+            );
+            
+            // Prioritize fill polygons over boundary lines
+            if (fillPolygons.length > 0) {
+              // Sort by area (smallest first) to prefer buildings over large plots
+              const sorted = fillPolygons.sort((a, b) => {
+                const areaA = a.properties?.Shape_Area ?? a.properties?.SHAPE_Area ?? a.properties?.Area ?? Infinity;
+                const areaB = b.properties?.Shape_Area ?? b.properties?.SHAPE_Area ?? b.properties?.Area ?? Infinity;
+                return areaA - areaB;
+              });
+              return sorted[0];
+            }
+            
+            // If only boundary lines, return smallest
+            if (linePolygons.length > 0) {
+              const sorted = linePolygons.sort((a, b) => {
+                const areaA = a.properties?.Shape_Area ?? a.properties?.SHAPE_Area ?? a.properties?.Area ?? Infinity;
+                const areaB = b.properties?.Shape_Area ?? b.properties?.SHAPE_Area ?? b.properties?.Area ?? Infinity;
+                return areaA - areaB;
+              });
+              return sorted[0];
+            }
+            
+            return polygons[0];
+          }
+          
+          // Lines are lowest priority
+          if (lines.length > 0) return lines[0];
+          
+          // Fallback to AI features or first hit
+          return aiFeatures[0] ?? features[0];
+        };
+        
         const aiHit = hit.find((f) => AI_CLICKABLE.includes(f.layer?.id as string));
         const baseHit = hit.find((f) => BASE_CLICKABLE.includes(f.layer?.id as string));
-        const featureToDecode = baseHit ?? aiHit ?? hit[0];
+        const featureToDecode = baseHit ? prioritizeFeature(hit) : (aiHit ?? hit[0]);
         const decoded = decodeFeature(featureToDecode);
         const pointCoordinates = pointCoordinatesFromFeature(decoded);
         const category = decoded.properties.category || "uncategorized";
@@ -9433,7 +9624,34 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
         }
         if (quickAnalysisActiveRef.current) {
           const hit = map.queryRenderedFeatures(e.point, { layers: ALL_CLICKABLE });
-          const baseHit = hit.find((feature) => BASE_CLICKABLE.includes(feature.layer?.id as string));
+          
+          // Prioritize filled polygons over boundaries
+          const prioritizeFeature = (features: typeof hit) => {
+            const baseFeatures = features.filter((f) => BASE_CLICKABLE.includes(f.layer?.id as string));
+            if (baseFeatures.length === 0) return null;
+            
+            const points = baseFeatures.filter((f) => f.geometry.type.includes("Point"));
+            const polygons = baseFeatures.filter((f) => f.geometry.type.includes("Polygon"));
+            
+            if (points.length > 0) return points[0];
+            if (polygons.length > 0) {
+              const fillPolygons = polygons.filter((f) => 
+                f.layer?.id === LAYER_POLY_FILL || f.layer?.id === LAYER_POLY_FILL_CADASTRAL || f.layer?.id === VIZ_SELECTED_POLY_FILL
+              );
+              if (fillPolygons.length > 0) {
+                const sorted = fillPolygons.sort((a, b) => {
+                  const areaA = a.properties?.Shape_Area ?? a.properties?.SHAPE_Area ?? a.properties?.Area ?? Infinity;
+                  const areaB = b.properties?.Shape_Area ?? b.properties?.SHAPE_Area ?? b.properties?.Area ?? Infinity;
+                  return areaA - areaB;
+                });
+                return sorted[0];
+              }
+              return polygons[0];
+            }
+            return baseFeatures[0];
+          };
+          
+          const baseHit = prioritizeFeature(hit);
           const featureId = baseHit ? decodeFeature(baseHit).properties.id : "";
           map.getCanvas().style.cursor = quickAnalysisSelectableFeatureIdsRef.current.has(featureId) ? "pointer" : "";
           return;
@@ -9441,7 +9659,34 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
         if (isMeasureInputActive()) return;
         if (basemapRef.current === "cadastral") {
           const hit = map.queryRenderedFeatures(e.point, { layers: ALL_CLICKABLE });
-          const baseHit = hit.find((feature) => BASE_CLICKABLE.includes(feature.layer?.id as string));
+          
+          // Prioritize filled polygons (buildings) over boundaries
+          const prioritizeFeature = (features: typeof hit) => {
+            const baseFeatures = features.filter((f) => BASE_CLICKABLE.includes(f.layer?.id as string));
+            if (baseFeatures.length === 0) return null;
+            
+            const points = baseFeatures.filter((f) => f.geometry.type.includes("Point"));
+            const polygons = baseFeatures.filter((f) => f.geometry.type.includes("Polygon"));
+            
+            if (points.length > 0) return points[0];
+            if (polygons.length > 0) {
+              const fillPolygons = polygons.filter((f) => 
+                f.layer?.id === LAYER_POLY_FILL || f.layer?.id === LAYER_POLY_FILL_CADASTRAL || f.layer?.id === VIZ_SELECTED_POLY_FILL
+              );
+              if (fillPolygons.length > 0) {
+                const sorted = fillPolygons.sort((a, b) => {
+                  const areaA = a.properties?.Shape_Area ?? a.properties?.SHAPE_Area ?? a.properties?.Area ?? Infinity;
+                  const areaB = b.properties?.Shape_Area ?? b.properties?.SHAPE_Area ?? b.properties?.Area ?? Infinity;
+                  return areaA - areaB;
+                });
+                return sorted[0];
+              }
+              return polygons[0];
+            }
+            return baseFeatures[0];
+          };
+          
+          const baseHit = prioritizeFeature(hit);
           if (baseHit && isBuildingCategory(decodeFeature(baseHit).properties.category)) {
             map.getCanvas().style.cursor = "";
             return;
@@ -10503,6 +10748,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
             total={propertyTaxSummary.total}
             classified={propertyTaxSummary.classified}
             unclassified={propertyTaxSummary.unclassified}
+            vacantSites={propertyTaxSummary.vacantSites}
             counts={propertyTaxSummary.counts}
             selectedClass={propertyTaxClassFilter}
             onToggleActive={togglePropertyTaxActive}

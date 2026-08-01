@@ -6,6 +6,12 @@
    ========================================================================= */
 
 :root {
+  /* The one shared application header's rendered height (SharedTopHeader /
+     .od-topbar). Every layout that positions content below the header —
+     the workspace grid, fixed side panels, the officer sidebar — reads
+     this instead of a hardcoded pixel value, so they can never drift out
+     of sync with the header's actual size again. */
+  --app-header-height: 64px;
   --bg: #f1f5f9;
   --bg-subtle: #f1f5f9;
   --surface: #ffffff;
@@ -111,7 +117,12 @@ body {
 .workspace {
   height: 100vh;
   display: grid;
-  grid-template-rows: 52px 1fr;
+  /* "auto" (not a fixed px/var) so the row always matches the shared
+     header's actual rendered height exactly, including if its content
+     ever wraps to two lines at a narrow width — never clipped, never a
+     gap. --app-header-height is still the value used anywhere that can't
+     do that (position: fixed elements can't size themselves off a sibling). */
+  grid-template-rows: auto 1fr;
   background: var(--bg);
 }
 
@@ -521,13 +532,21 @@ body {
   }
 }
 
-.workspace__topbar .icon-btn {
-  color: rgba(255, 255, 255, 0.72);
+/* Notification bell styling for the one shared SharedTopHeader (.od-topbar)
+   — applies identically wherever that header renders (Dashboard, Profile,
+   Map, Datasets, Layer Review, Analytics, Tasks, Activity, Grievance). */
+.od-topbar .icon-btn {
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.85);
 }
-.workspace__topbar .icon-btn:hover {
+.od-topbar .icon-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
   color: #ffffff;
 }
-.workspace__topbar .notif__badge {
+.od-topbar .notif__badge {
   border-color: #0f172a;
 }
 
@@ -4329,13 +4348,13 @@ body.is-resizing-sidebar {
   background: var(--surface);
   border-left: 1px solid var(--edge);
   overflow: hidden;
-  /* Pinned to the viewport, top edge lined up with the bottom of the top
-     nav bar (.workspace__topbar, 52px) same as the left Command Center
+  /* Pinned to the viewport, top edge lined up with the bottom of the
+     shared header (--app-header-height) same as the left Command Center
      panel already does. z-index sits below the topbar (100) so the avatar
      stays on top. */
 
   position: fixed;
-  top: 52px;
+  top: var(--app-header-height);
   right: 0;
   bottom: 0;
   width: 290px;
@@ -7147,6 +7166,65 @@ body.is-resizing-sidebar {
 .ds-dropzone__remove:hover {
   background: var(--danger);
   color: white;
+}
+
+/* Multi-file upload queue — shown instead of the single-file preview when
+   several independent files are dropped/selected at once. */
+.ds-dropzone__queue {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-height: 220px;
+  overflow-y: auto;
+  text-align: left;
+}
+.ds-dropzone__queue-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.ds-dropzone__queue-item--error {
+  border-color: var(--danger);
+  background: var(--danger-muted);
+}
+.ds-dropzone__queue-item-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ds-dropzone__queue-item-info .ds-dropzone__file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-dropzone__queue-item .ds-dropzone__warning {
+  font-size: 11px;
+  color: var(--danger);
+  margin-top: 2px;
+}
+.ds-dropzone__queue-spinner {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border: 2px solid var(--edge);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: ds-spin 0.7s linear infinite;
+}
+@keyframes ds-spin {
+  to { transform: rotate(360deg); }
+}
+.ds-fields__queue-note {
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-dim);
 }
 
 /* Progress */
@@ -10116,9 +10194,10 @@ body.is-resizing-sidebar {
    mode never changes the element's containing block out from under it. */
 .ruler-panel {
   position: fixed;
-  /* Below .workspace__topbar (52px, z-index: 100) so the panel starts clear
-     of the header instead of colliding with it. */
-  top: 64px;
+  /* Below the shared header (--app-header-height, z-index: 100) plus a
+     small gap so the panel starts clear of the header instead of
+     colliding with it. */
+  top: calc(var(--app-header-height) + 12px);
   left: 50%;
   transform: translateX(-50%);
   /* Above the topbar and other floating chrome so the whole panel â€”
@@ -18676,7 +18755,7 @@ html[data-lang="kn"] body {
 
 .property-tax-panel__kpis {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
   padding: 0 14px 14px;
 }
@@ -19002,6 +19081,51 @@ html[data-lang="kn"] body {
 
 .property-assessment-panel__identity strong.is-database { color: #22c55e; }
 .property-assessment-panel__identity strong.is-local { color: #f59e0b; }
+
+.property-assessment-panel__classification {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+  gap: 1px;
+  border-bottom: 1px solid var(--edge);
+  background: var(--edge);
+}
+.property-assessment-panel__classification > div {
+  min-width: 0;
+  padding: 9px 12px;
+  display: grid;
+  gap: 3px;
+  background: color-mix(in srgb, var(--surface-2) 94%, transparent);
+}
+.property-assessment-panel__classification span {
+  color: var(--ink-mute);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.property-assessment-panel__classification strong {
+  font-size: 12px;
+  line-height: 1.3;
+  text-transform: capitalize;
+}
+.property-assessment-panel__classification strong.is-review { color: #d97706; }
+.property-assessment-panel__classification strong.is-classified { color: #22c55e; }
+.property-assessment-panel__classification-reason {
+  grid-column: 1 / -1;
+  padding: 9px 14px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-dim);
+  background: color-mix(in srgb, var(--surface-2) 90%, transparent);
+  border-bottom: 1px solid var(--edge);
+}
+.property-assessment-panel__classification-reason b {
+  color: var(--ink);
+  text-transform: uppercase;
+  font-size: 9px;
+  letter-spacing: .06em;
+  margin-right: 6px;
+}
 
 .property-assessment-panel__tabs {
   display: grid;
@@ -19758,6 +19882,155 @@ html[data-lang="kn"] body {
 .property-assessment-panel__rate-note {
   margin-bottom: 12px;
   border-style: dashed;
+}
+
+.property-assessment-panel__rate-source-link {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: var(--accent);
+  font-size: 9.5px;
+  line-height: 1.45;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.property-assessment-panel__rate-source-link:hover {
+  color: var(--accent-hover);
+}
+
+/* Rate reference document modal — opened from the rate-source link above */
+.rate-reference-modal__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.rate-reference-modal {
+  width: min(1000px, 100%);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-lg, 14px);
+  box-shadow: var(--shadow-lg, 0 20px 60px rgba(0,0,0,0.35));
+  overflow: hidden;
+}
+.rate-reference-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--edge);
+}
+.rate-reference-modal__header h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  color: var(--ink);
+}
+.rate-reference-modal__header p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-mute);
+}
+.rate-reference-modal__close {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-2);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  color: var(--ink-dim);
+  cursor: pointer;
+}
+.rate-reference-modal__close:hover {
+  background: var(--danger-muted);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.rate-reference-modal__note {
+  margin: 14px 20px 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--edge));
+  background: var(--warn-muted);
+  border-radius: 9px;
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+.rate-reference-modal__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 20px;
+}
+.rate-reference-modal__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.rate-reference-modal__table th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-2);
+  text-align: left;
+  padding: 8px 10px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-mute);
+  border-bottom: 1px solid var(--edge);
+  white-space: nowrap;
+}
+.rate-reference-modal__table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--edge);
+  color: var(--ink-dim);
+  vertical-align: top;
+}
+.rate-reference-modal__table tr:last-child td {
+  border-bottom: none;
+}
+.rate-reference-modal__table tr.is-highlighted td {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--ink);
+  font-weight: 600;
+}
+.rate-reference-modal__notes {
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--edge);
+  background: var(--surface-2);
+}
+.rate-reference-modal__notes h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--ink);
+}
+.rate-reference-modal__notes ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rate-reference-modal__notes li {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-dim);
+}
+.rate-reference-modal__notes strong {
+  color: var(--ink);
 }
 
 @media (max-width: 760px) {

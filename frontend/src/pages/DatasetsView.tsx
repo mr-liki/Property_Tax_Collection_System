@@ -2,9 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import JSZip from "jszip";
 import { deleteDataset, fetchDatasets, updateDataset, assignSourceCrs, type DatasetRow } from "../lib/workflow";
 import { AttributeTable } from "../components/AttributeTable";
-import { UnclassifiedCategoriesPanel } from "../components/UnclassifiedCategoriesPanel";
 import { useLanguage } from "../context/LanguageContext";
-import { useAuth } from "../context/AuthContext";
 import { useUploadTransfer } from "../context/UploadTransferContext";
 import {
   ACCEPTED_EXTENSIONS,
@@ -76,6 +74,15 @@ function datasetDisplayType(dataset: DatasetRow): string {
       : dataset.file_type;
 }
 
+interface QueuedUpload {
+  id: string;
+  file: File;
+  name: string;
+  ward: string;
+  status: "pending" | "uploading" | "error";
+  error?: string;
+}
+
 function getFileIcon(type: string): React.ReactNode {
   // Map common variations to their base types
   const typeMap: Record<string, string> = {
@@ -91,7 +98,6 @@ function getFileIcon(type: string): React.ReactNode {
 
 export function DatasetsView() {
   const { t } = useLanguage();
-  const { user } = useAuth();
   const [rows, setRows] = useState<DatasetRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -106,6 +112,7 @@ export function DatasetsView() {
   const [uploadName, setUploadName] = useState("");
   const [uploadWard, setUploadWard] = useState("");
   const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [uploadQueue, setUploadQueue] = useState<QueuedUpload[]>([]);
   const [uploadBusy, setUploadBusy] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -186,6 +193,7 @@ export function DatasetsView() {
   function pickFile(f: File | null) {
     setObjAutoNotice(null);
     setObjAutoRetryFile(null);
+    setUploadQueue([]);
     if (f && !ACCEPTED_EXTENSIONS.includes(extensionOf(f.name))) {
       setUploadFile(null);
       setUploadError(
@@ -264,10 +272,76 @@ export function DatasetsView() {
       return;
     }
 
+    // Multiple independent files that aren't a recognized single-dataset
+    // bundle (photo batch, shapefile components, OBJ + companions) — queue
+    // each one as its own separate dataset instead of rejecting the drop.
+    const unsupported = files.find((file) => !ACCEPTED_EXTENSIONS.includes(extensionOf(file.name)));
+    if (unsupported) {
+      setUploadFile(null);
+      setUploadQueue([]);
+      setUploadError(
+        `Unsupported file type "${extensionOf(unsupported.name) || unsupported.name}". Supported: GeoJSON, Shapefile, GeoPackage, KML, GeoTIFF, LAS/LAZ (LiDAR), OBJ, CSV, TSV, XLSX, and photos (JPG/PNG/GIF/BMP/WEBP).`
+      );
+      return;
+    }
     setUploadFile(null);
-    setUploadError(
-      "Multiple files must be a batch of photos, one shapefile bundle (.shp + .dbf + .shx + .prj), or a 3D model bundle (.obj + .mtl + textures)."
+    setUploadError(null);
+    setUploadQueue(
+      files.map((file): QueuedUpload => ({
+        id: `${file.name}-${file.size}-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        file,
+        name: file.name.replace(/\.[^.]+$/, ""),
+        ward: guessWardFromFilename(file.name) ?? "",
+        status: "pending",
+      }))
     );
+  }
+
+  function removeQueuedUpload(id: string) {
+    setUploadQueue((current) => current.filter((item) => item.id !== id));
+  }
+
+  async function uploadFileToServer(file: File, name: string, ward: string) {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("name", name);
+    if (ward.trim()) fd.append("ward", ward.trim());
+    const res = await fetch(
+      `${import.meta.env.VITE_API_BASE_URL ?? ""}/api/v1/datasets/upload`,
+      { method: "POST", credentials: "include", body: fd }
+    );
+    if (!res.ok) {
+      const body = await res.json().catch(() => null);
+      throw new Error(body?.detail ?? `${res.status} ${res.statusText}`);
+    }
+    return res.json();
+  }
+
+  async function submitQueue() {
+    setUploadBusy(true);
+    setUploadError(null);
+    setUploadNotice(null);
+    const total = uploadQueue.length;
+    let successCount = 0;
+    const failed: QueuedUpload[] = [];
+    for (const item of uploadQueue) {
+      setUploadQueue((current) => current.map((x) => (x.id === item.id ? { ...x, status: "uploading" } : x)));
+      try {
+        await uploadFileToServer(item.file, item.name.trim() || item.file.name.replace(/\.[^.]+$/, ""), item.ward);
+        successCount += 1;
+      } catch (err) {
+        failed.push({ ...item, status: "error", error: (err as Error).message });
+      }
+    }
+    setUploadQueue(failed);
+    setUploadBusy(false);
+    void refresh();
+    if (failed.length === 0) {
+      setUploadNotice(`${successCount} dataset${successCount === 1 ? "" : "s"} queued for processing.`);
+      window.setTimeout(() => setUploadNotice(null), 5000);
+    } else {
+      setUploadError(`${successCount} of ${total} datasets uploaded. ${failed.length} failed — see below to retry or remove.`);
+    }
   }
 
   // Several individually selected/dropped photos are bundled into one zip
@@ -441,6 +515,10 @@ export function DatasetsView() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (uploadQueue.length > 0) {
+      await submitQueue();
+      return;
+    }
     if (!uploadFile) {
       setUploadError("Choose a file to upload.");
       return;
@@ -457,21 +535,9 @@ export function DatasetsView() {
       setUploadProgress((p) => Math.min(p + 8, 85));
     }, 200);
     try {
-      const fd = new FormData();
-      fd.append("file", uploadFile);
-      fd.append("name", uploadName.trim());
-      if (uploadWard.trim()) fd.append("ward", uploadWard.trim());
-      const res = await fetch(
-        `${import.meta.env.VITE_API_BASE_URL ?? ""}/api/v1/datasets/upload`,
-        { method: "POST", credentials: "include", body: fd }
-      );
+      const body = await uploadFileToServer(uploadFile, uploadName.trim(), uploadWard);
       window.clearInterval(progressInterval);
       setUploadProgress(100);
-      if (!res.ok) {
-        const body = await res.json().catch(() => null);
-        throw new Error(body?.detail ?? `${res.status} ${res.statusText}`);
-      }
-      const body = await res.json();
       setUploadFile(null);
       setUploadName("");
       setUploadWard("");
@@ -568,7 +634,7 @@ export function DatasetsView() {
           </div>
 
           <form
-            className={`ds-dropzone ${dragOver ? "ds-dropzone--active" : ""} ${uploadFile ? "ds-dropzone--has-file" : ""}`}
+            className={`ds-dropzone ${dragOver ? "ds-dropzone--active" : ""} ${uploadFile || uploadQueue.length > 0 ? "ds-dropzone--has-file" : ""}`}
             onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
             onDragLeave={() => setDragOver(false)}
             onDrop={(e) => {
@@ -651,6 +717,37 @@ export function DatasetsView() {
               <div className="ds-dropzone__content">
                 <span className="ds-dropzone__label">{t("datasets.validating")}</span>
                 <span className="ds-dropzone__hint">{t("datasets.validatingHint")}</span>
+              </div>
+            ) : uploadQueue.length > 0 ? (
+              <div className="ds-dropzone__queue" data-testid="upload-queue">
+                {uploadQueue.map((item) => (
+                  <div
+                    key={item.id}
+                    className={`ds-dropzone__queue-item${item.status === "error" ? " ds-dropzone__queue-item--error" : ""}`}
+                  >
+                    <span className="ds-dropzone__file-icon">{getFileIcon(extensionOf(item.file.name).slice(1))}</span>
+                    <div className="ds-dropzone__queue-item-info">
+                      <span className="ds-dropzone__file-name">{item.name || item.file.name}</span>
+                      <span className="ds-dropzone__file-size">{formatBytes(item.file.size)}</span>
+                      {item.status === "error" && <span className="ds-dropzone__warning">{item.error}</span>}
+                    </div>
+                    {item.status === "uploading" ? (
+                      <span className="ds-dropzone__queue-spinner" aria-label="Uploading" />
+                    ) : (
+                      <button
+                        type="button"
+                        className="ds-dropzone__remove"
+                        onClick={() => removeQueuedUpload(item.id)}
+                        disabled={uploadBusy}
+                        aria-label={`Remove ${item.name || item.file.name} from the upload queue`}
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16">
+                          <path d="M6 18L18 6M6 6l12 12" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
+                ))}
               </div>
             ) : !uploadFile ? (
               <label htmlFor="dz-file" className="ds-dropzone__content">
@@ -739,41 +836,47 @@ export function DatasetsView() {
           </form>
 
           {/* â”€â”€ FORM FIELDS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-          <div className="ds-fields">
-            <label className="ds-field">
-              <span className="ds-field__label">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="14" height="14">
-                  <path d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                {t("datasets.datasetName")}
-              </span>
-              <input
-                className="ds-field__input"
-                data-testid="upload-name"
-                value={uploadName}
-                onChange={(e) => setUploadName(e.target.value)}
-                placeholder={t("datasets.placeholderName")}
-                disabled={uploadBusy}
-              />
-            </label>
-            <label className="ds-field">
-              <span className="ds-field__label">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="14" height="14">
-                  <path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" strokeLinecap="round" strokeLinejoin="round" />
-                  <path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                {t("datasets.wardOptional")}
-              </span>
-              <input
-                className="ds-field__input"
-                data-testid="upload-ward"
-                value={uploadWard}
-                onChange={(e) => setUploadWard(e.target.value)}
-                placeholder={t("datasets.placeholderWard")}
-                disabled={uploadBusy}
-              />
-            </label>
-          </div>
+          {uploadQueue.length === 0 ? (
+            <div className="ds-fields">
+              <label className="ds-field">
+                <span className="ds-field__label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="14" height="14">
+                    <path d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  {t("datasets.datasetName")}
+                </span>
+                <input
+                  className="ds-field__input"
+                  data-testid="upload-name"
+                  value={uploadName}
+                  onChange={(e) => setUploadName(e.target.value)}
+                  placeholder={t("datasets.placeholderName")}
+                  disabled={uploadBusy}
+                />
+              </label>
+              <label className="ds-field">
+                <span className="ds-field__label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="14" height="14">
+                    <path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  {t("datasets.wardOptional")}
+                </span>
+                <input
+                  className="ds-field__input"
+                  data-testid="upload-ward"
+                  value={uploadWard}
+                  onChange={(e) => setUploadWard(e.target.value)}
+                  placeholder={t("datasets.placeholderWard")}
+                  disabled={uploadBusy}
+                />
+              </label>
+            </div>
+          ) : (
+            <p className="ds-fields__queue-note">
+              {uploadQueue.length} files will be uploaded as {uploadQueue.length} separate datasets, named from their filenames. Remove any you don't want with the × button above.
+            </p>
+          )}
 
           {/* â”€â”€ MESSAGES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
           {uploadError && (
@@ -797,7 +900,7 @@ export function DatasetsView() {
           <button
             type="submit"
             className="ds-upload-btn"
-            disabled={uploadBusy || !uploadFile}
+            disabled={uploadBusy || (!uploadFile && uploadQueue.length === 0)}
             data-testid="upload-submit"
             onClick={submit}
           >
@@ -811,7 +914,7 @@ export function DatasetsView() {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18">
                   <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                {t("datasets.uploadBtn")}
+                {uploadQueue.length > 1 ? `Upload ${uploadQueue.length} Datasets` : t("datasets.uploadBtn")}
               </>
             )}
           </button>
@@ -997,10 +1100,6 @@ export function DatasetsView() {
           </div>
         </div>
       </section>
-
-      {(user?.role === "admin" || user?.role === "architect") && (
-        <UnclassifiedCategoriesPanel />
-      )}
 
       </div>
       </div>

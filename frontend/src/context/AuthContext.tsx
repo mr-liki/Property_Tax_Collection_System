@@ -5,7 +5,7 @@
  * the non-sensitive user projection needed to render the application chrome.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { apiGet, apiPost, ApiError } from "../lib/api";
+import { apiGet, apiPatch, apiPost, apiPutForm, ApiError } from "../lib/api";
 
 export type Role = "commissioner" | "aee" | "ae" | "mla" | "admin" | "architect";
 
@@ -15,6 +15,7 @@ export interface AuthUser {
   email: string;
   role: Role;
   created_at: string;
+  avatar_url?: string | null;
 }
 
 export interface ChangePasswordPayload {
@@ -27,10 +28,12 @@ interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
   error: string | null;
-  login: (email: string, password: string) => Promise<AuthUser>;
+  login: (email: string, password: string, remember?: boolean) => Promise<AuthUser>;
   logout: () => Promise<void>;
   changePassword: (payload: ChangePasswordPayload) => Promise<string>;
   refresh: () => Promise<void>;
+  updateAvatar: (file: File) => Promise<AuthUser>;
+  updateProfile: (payload: { name: string }) => Promise<AuthUser>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -111,14 +114,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => window.clearInterval(id);
   }, [user]);
 
-  const login = useCallback(async (email: string, password: string): Promise<AuthUser> => {
+  const login = useCallback(async (email: string, password: string, remember = false): Promise<AuthUser> => {
     setError(null);
     const res = await apiPost<{
       access_token: string;
       refresh_token: string;
       token_type: string;
       user: AuthUser;
-    }>("/api/auth/login", { email, password, ...screenDims() });
+    }>("/api/auth/login", { email, password, remember, ...screenDims() });
     setUser(res.user);
     writeCache(res.user);
     return res.user;
@@ -145,9 +148,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [clearLocalSession]
   );
 
+  const updateAvatar = useCallback(async (file: File): Promise<AuthUser> => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const updated = await apiPutForm<AuthUser>("/api/auth/avatar", formData);
+    setUser(updated);
+    writeCache(updated);
+    return updated;
+  }, []);
+
+  const updateProfile = useCallback(async (payload: { name: string }): Promise<AuthUser> => {
+    const updated = await apiPatch<AuthUser>("/api/auth/me", payload);
+    setUser(updated);
+    writeCache(updated);
+    return updated;
+  }, []);
+
   const value = useMemo<AuthContextValue>(
-    () => ({ user, loading, error, login, logout, changePassword, refresh }),
-    [user, loading, error, login, logout, changePassword, refresh]
+    () => ({ user, loading, error, login, logout, changePassword, refresh, updateAvatar, updateProfile }),
+    [user, loading, error, login, logout, changePassword, refresh, updateAvatar, updateProfile]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

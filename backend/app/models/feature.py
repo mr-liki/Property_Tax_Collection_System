@@ -51,16 +51,23 @@ class Feature(Base):
     updated_at: Mapped[datetime] = updated_at_col()
 
     dataset = relationship("Dataset", back_populates="features", lazy="joined")
+    # passive_deletes=True on all three: each child FK already has ON DELETE
+    # CASCADE at the database level, so a bulk dataset/feature delete is one
+    # DB-side cascade instead of SQLAlchemy loading and individually
+    # deleting every review item / version / comment row in Python.
     review_items = relationship(
-        "ReviewItem", back_populates="feature", cascade="all, delete-orphan", lazy="raise"
+        "ReviewItem", back_populates="feature", cascade="all, delete-orphan",
+        passive_deletes=True, lazy="raise",
     )
     versions = relationship(
         "FeatureVersion",
         back_populates="feature",
         cascade="all, delete-orphan",
+        passive_deletes=True,
         order_by="FeatureVersion.version.desc()",
         lazy="raise",
     )
     comments = relationship(
-        "Comment", back_populates="feature", cascade="all, delete-orphan", lazy="raise"
+        "Comment", back_populates="feature", cascade="all, delete-orphan",
+        passive_deletes=True, lazy="raise",
     )
