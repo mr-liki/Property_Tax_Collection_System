@@ -1,20 +1,20 @@
 /* Public/citizen module. Every selector is scoped so officer dashboards and
    existing workflow pages keep their current layout and behaviour. */
 :root {
-  --citizen-green: #08744d;
-  --citizen-green-dark: #065a3c;
-  --citizen-green-soft: #eaf7f0;
-  --citizen-green-pale: #f4fbf7;
-  --citizen-border: #cfe5d8;
-  --citizen-navy: #102a43;
+  --citizen-green: #059669;
+  --citizen-green-dark: #047857;
+  --citizen-green-soft: #ecfdf5;
+  --citizen-green-pale: #f1f5f9;
+  --citizen-border: #d1e7dd;
+  --citizen-navy: #0f172a;
   --citizen-text: #425466;
   --citizen-muted: #6b7f8f;
   --citizen-white: #ffffff;
   --citizen-danger: #b42318;
   --citizen-danger-bg: #fff1f0;
-  --citizen-success: #067647;
-  --citizen-success-bg: #ecfdf3;
-  --citizen-shadow: 0 18px 50px rgba(16, 42, 67, 0.1);
+  --citizen-success: #059669;
+  --citizen-success-bg: #ecfdf5;
+  --citizen-shadow: 0 18px 50px rgba(15, 23, 42, 0.1);
 }
 
 body.citizen-scroll {
@@ -155,8 +155,8 @@ body.citizen-scroll #root {
   padding: clamp(28px, 4vw, 48px);
   color: #fff;
   background:
-    linear-gradient(145deg, rgba(4, 84, 56, 0.96), rgba(8, 116, 77, 0.94)),
-    #08744d;
+    linear-gradient(145deg, rgba(4, 120, 87, 0.96), rgba(5, 150, 105, 0.94)),
+    #059669;
 }
 
 .citizen-info-card h2 {

@@ -9,6 +9,7 @@ import {
   type TransitionEvent,
 } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import governmentLogo from "../assets/government-karnataka-logo.png";
 import { useAuth, type AuthUser, type Role } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { STRINGS } from "../i18n/translations";
@@ -701,22 +702,14 @@ export function WorkspaceLayout() {
         className={`workspace__topbar${showSearch ? " workspace__topbar--search-mode" : ""}`}
         data-testid="topbar"
       >
-        <NavLink to="/map" className="workspace__brand" data-testid="brand-home">
+        <NavLink to="/dashboard" className="workspace__brand" data-testid="brand-home">
           <span className="workspace__mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <circle cx="6" cy="18" r="2.1" fill="currentColor" />
-              <circle cx="13" cy="9.5" r="2.1" fill="currentColor" />
-              <circle cx="19" cy="14" r="2.1" fill="currentColor" />
-              <circle cx="19" cy="5.5" r="2.1" fill="currentColor" />
-              <path
-                d="M6 18L13 9.5M13 9.5L19 14M13 9.5L19 5.5"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-              />
-            </svg>
+            <img src={governmentLogo} alt="" />
           </span>
-          <div className="workspace__title">PTCS</div>
+          <div className="workspace__title-group">
+            <span className="workspace__title">Property Tax Collection System</span>
+            <span className="workspace__subtitle">Officer Portal</span>
+          </div>
         </NavLink>
 
         <TabsNav pathname={location.pathname} user={user} />

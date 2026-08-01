@@ -5,11 +5,11 @@
  * login". Previously the login page read `location.state.from` directly, which
  * replayed the last visited route (e.g. /profile when logging out from the
  * Profile page) as the post-login destination — the redirect bug this file
- * fixes. We now always land on /map unless a genuine mandatory profile-
- * completion condition exists.
+ * fixes. We now always land on the Officer Dashboard unless a genuine
+ * mandatory profile-completion condition exists.
  */
 
-export const DEFAULT_POST_LOGIN_PATH = "/map";
+export const DEFAULT_POST_LOGIN_PATH = "/dashboard";
 
 export interface PostLoginOptions {
   /** Set only when a real, explicit mandatory profile-completion rule is true. */

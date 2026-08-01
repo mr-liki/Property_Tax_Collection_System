@@ -14,7 +14,10 @@ export function AuthShield({ children }: { children: React.ReactNode }) {
     );
   }
   if (!user) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    // Logging out (or hitting a protected page while signed out) lands on
+    // the Officer Welcome page, not the bare login form — it already
+    // carries a prominent "Officer Login" call to action.
+    return <Navigate to="/" replace state={{ from: location.pathname }} />;
   }
   return <>{children}</>;
 }

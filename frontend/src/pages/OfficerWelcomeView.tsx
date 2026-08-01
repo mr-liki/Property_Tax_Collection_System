@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { resolvePostLoginPath } from "../lib/authRedirect";
 import governmentLogo from "../assets/government-karnataka-logo.png";
 import officerHero from "../assets/property_tax_officer_hero_exact.svg";
 
@@ -11,6 +12,16 @@ function ShieldCheckIcon() {
          strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
       <path d="m9 12 2 2 4-4"/>
+    </svg>
+  );
+}
+
+function CheckBadgeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" fill="currentColor" />
+      <path d="m7.75 12.5 2.75 2.75 5.75-6" fill="none" stroke="#fff" strokeWidth="2"
+            strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -226,8 +237,8 @@ export default function OfficerWelcomeView() {
     return () => { document.body.classList.remove("ow-scroll"); };
   }, []);
 
-  /* Authenticated users go straight to the map */
-  if (user) return <Navigate to="/map" replace />;
+  /* Authenticated users go straight to the Officer Dashboard */
+  if (user) return <Navigate to={resolvePostLoginPath()} replace />;
 
   const scrollToServices = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -301,13 +312,13 @@ export default function OfficerWelcomeView() {
             {/* Left: text + actions */}
             <div className="ow-hero__content">
               <div className="ow-hero__trust" role="note">
-                <ShieldCheckIcon />
+                <CheckBadgeIcon />
                 <span>Authorized. Secure. Accountable.</span>
               </div>
 
               <h1 className="ow-hero__heading">
                 Welcome to the<br />
-                Property Tax Officer Portal
+                Property Tax Collection System
               </h1>
 
               <p className="ow-hero__para">

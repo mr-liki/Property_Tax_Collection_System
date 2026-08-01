@@ -605,7 +605,7 @@ const BASE_STYLE: maplibregl.StyleSpecification = {
       layout: { visibility: "none" },
       paint: {
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 2.8, 18, 5.5],
-        "circle-color": "#2dd4bf",
+        "circle-color": "#10b981",
         "circle-stroke-color": "#0b1013",
         "circle-stroke-width": 1.2,
         "circle-opacity": 0.95,
@@ -631,7 +631,7 @@ const BASE_STYLE: maplibregl.StyleSpecification = {
       },
       paint: {
         "text-color": "#ccfbf1",
-        "text-halo-color": "#042f2e",
+        "text-halo-color": "#022c22",
         "text-halo-width": 1.5,
       },
     },
@@ -8664,21 +8664,21 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
         type: "fill",
         source: VIZ_SELECTED_SOURCE,
         filter: POLY_BASE_FILTER,
-        paint: { "fill-color": "#14b8a6", "fill-opacity": 0.85 },
+        paint: { "fill-color": "#059669", "fill-opacity": 0.85 },
       });
       map.addLayer({
         id: VIZ_SELECTED_POLY_OUTLINE,
         type: "line",
         source: VIZ_SELECTED_SOURCE,
         filter: POLY_BASE_FILTER,
-        paint: { "line-color": "#14b8a6", "line-width": 2, "line-opacity": 0.85 },
+        paint: { "line-color": "#059669", "line-width": 2, "line-opacity": 0.85 },
       });
       map.addLayer({
         id: VIZ_SELECTED_LINES,
         type: "line",
         source: VIZ_SELECTED_SOURCE,
         filter: LINE_BASE_FILTER,
-        paint: { "line-color": "#14b8a6", "line-width": 3, "line-opacity": 0.85 },
+        paint: { "line-color": "#059669", "line-width": 3, "line-opacity": 0.85 },
       });
       map.addLayer({
         id: VIZ_SELECTED_POINTS,
@@ -8687,7 +8687,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
         filter: POINT_BASE_FILTER,
         paint: {
           "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 4, 12, 8, 16, 12],
-          "circle-color": "#14b8a6",
+          "circle-color": "#059669",
           "circle-opacity": 0.85,
           "circle-stroke-color": "#07141c",
           "circle-stroke-width": 1.2,
@@ -9033,7 +9033,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
         source: ROAD_INSPECTION_SOURCE,
         layout: { "line-cap": "round", "line-join": "round" },
         paint: {
-          "line-color": "#14b8a6",
+          "line-color": "#059669",
           "line-width": ["interpolate", ["linear"], ["zoom"], 12, 5, 16, 9, 19, 14],
           "line-opacity": 0.9,
           "line-blur": 0.3,
@@ -9105,7 +9105,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
             "green", "#22c55e",
             "Illumination_Asset", "#fbbf24",
             "Drainage_Asset", "#a78bfa",
-            "Access_Point", "#2dd4bf",
+            "Access_Point", "#10b981",
             "Utility_Pole", "#f97316",
             "Pothole", "#fb7185",
             "Standing_Water", "#22d3ee",
@@ -9715,8 +9715,8 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
         filter: ["has", "point_count"],
         paint: {
           "circle-radius": ["step", ["get", "point_count"], 17, 10, 21, 30, 26],
-          "circle-color": "#0f766e",
-          "circle-stroke-color": "#99f6e4",
+          "circle-color": "#047857",
+          "circle-stroke-color": "#a7f3d0",
           "circle-stroke-width": 2,
           "circle-opacity": 0.92,
         },
@@ -9736,7 +9736,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
         },
         paint: {
           "text-color": "#ecfeff",
-          "text-halo-color": "#042f2e",
+          "text-halo-color": "#022c22",
           "text-halo-width": 1,
         },
       });
@@ -9764,8 +9764,8 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
         filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "id"], "__none__"]],
         paint: {
           "circle-radius": 17,
-          "circle-color": "rgba(45, 212, 191, 0.16)",
-          "circle-stroke-color": "#5eead4",
+          "circle-color": "rgba(16, 185, 129, 0.16)",
+          "circle-stroke-color": "#6ee7b7",
           "circle-stroke-width": 3,
           "circle-opacity": 0.75,
         },
@@ -9888,8 +9888,8 @@ export const MapCanvas = forwardRef<MapCanvasHandle, Props>(function MapCanvas(
           "text-ignore-placement": true,
         },
         paint: {
-          "text-color": "#99f6e4",
-          "text-halo-color": "#042f2e",
+          "text-color": "#a7f3d0",
+          "text-halo-color": "#022c22",
           "text-halo-width": 2,
         },
       });

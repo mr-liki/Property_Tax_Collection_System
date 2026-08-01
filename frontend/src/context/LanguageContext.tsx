@@ -1,7 +1,7 @@
 /**
- * Language provider — English ⇄ ಕನ್ನಡ toggle, persisted to localStorage,
- * mirroring the ThemeContext pattern. Sets <html lang> and a
- * `data-lang` attribute so CSS (e.g. Kannada font) can react.
+ * Language provider — English ⇄ ಕನ್ನಡ toggle, persisted to localStorage.
+ * Sets <html lang> and a `data-lang` attribute so CSS (e.g. Kannada font)
+ * can react.
  */
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { STRINGS, type Lang } from "../i18n/translations";

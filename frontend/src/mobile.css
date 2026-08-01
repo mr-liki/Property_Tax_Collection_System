@@ -55,6 +55,11 @@
     height: 2.5px;
     border-radius: 0;
     box-shadow: none;
+    /* The bottom tab bar keeps its own light surface (see
+       .workspace__topbar .tabs above), unlike the now-navy desktop topbar —
+       so the indicator needs the solid Deep Navy it had before, not the
+       translucent white tint used against the navy desktop bar. */
+    background: #0f172a;
   }
 
   .tabs__icon {
